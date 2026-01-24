@@ -25,8 +25,8 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 ## 🎮 Estado del Desarrollo
 
-**Versión Actual**: 0.4.0-alpha
-**Progreso**: 4/6 Milestones Completados (66%)
+**Versión Actual**: 0.5.0-alpha
+**Progreso**: 5/8 Milestones Completados (62.5%)
 
 ### ✅ Implementado (Milestone 1 - Completado)
 
@@ -186,6 +186,58 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 📄 **Documentación detallada**: Ver `MILESTONE4.md`
 
+### ✅ Implementado (Milestone 5 - More Content - Completado)
+
+#### Silas NPC - El Puente que Habla
+- ✅ **Nuevo NPC con 21 diálogos únicos**
+  - Filosofía sobre peso emocional
+  - Spawns en potencias de 2 (2, 4, 8, 16, 32, 64, 128...)
+  - Vinculado a puentes mediante señales
+  - Sistema de análisis de peso emocional
+
+#### Letter System Expansion
+- ✅ **100+ templates de cartas** (era ~30)
+  - 18 tipos de cartas (era 6) - **+200%**
+  - Nuevos tipos: talk_to_silas, biome_change, achievements, etc.
+  - Tipos expandidos con más variedad
+- ✅ **Nuevos placeholders y destinatarios**
+  - {dialogue_count}, {old_biome}, {new_biome}, {threat}
+  - Destinatarios específicos para cada tipo
+
+#### Special Events System
+- ✅ **SpecialEvents autoload**
+  - Detecta 6 tipos de kilómetros especiales
+  - Números primos, Fibonacci, potencias de 2
+  - Centenarios, cuadrados perfectos
+  - Eventos de tiempo (medianoche, amanecer)
+- ✅ **Generación automática de cartas**
+  - Evento → Carta → Notificación
+  - Tracking para evitar duplicados
+
+#### Achievement System
+- ✅ **AchievementManager autoload con 35 logros**
+  - Exploración (4): Primeros Pasos, Maratón, Centenario, Medio Millar
+  - Puentes (2): Aprendiz, Maestro
+  - Casas (2): Casa Nueva, Vecindario
+  - Cartas (3): Primera Carta, Corresponsal, Epistolar
+  - Protocol47 (3): Resistencia, Rebelde, Líder
+  - Tiempo (3): Hora, Maratónico, Dedicado
+  - NPCs (3): Remy, Silas, Mara
+  - Especiales (3): Búho Nocturno, Madrugador, Buscador de Patrones
+  - Meta (2): Permanencia, Archivista
+- ✅ **Sistema de progreso**
+  - Cálculo de progreso (0.0-1.0)
+  - Persistencia en save file
+  - Notificaciones y cartas automáticas
+
+#### Integration
+- ✅ Main.gd actualizado con detección de eventos
+- ✅ Chequeo automático de achievements
+- ✅ Spawning de Silas en potencias de 2
+- ✅ 1502+ líneas de código nuevo
+
+📄 **Documentación detallada**: Ver `MILESTONE5.md`
+
 ---
 
 ## 🗺️ Roadmap
@@ -220,12 +272,13 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 - [x] Visual integration en todos los sistemas
 - [x] Performance optimization
 
-### 🔄 Milestone 5: More Content (En Progreso)
-- [ ] Silas NPC (puente hablante funcional)
-- [ ] Más plantillas de cartas (20+ templates)
-- [ ] Eventos especiales en km importantes
-- [ ] Achievement/logros system
-- [ ] Más variedad de biomas
+### ✅ Milestone 5: More Content - COMPLETADO
+- [x] Silas NPC (puente hablante funcional)
+- [x] 100+ plantillas de cartas (18 tipos)
+- [x] Eventos especiales en km importantes (6 tipos)
+- [x] Achievement/logros system (35 logros)
+- [x] SpecialEvents autoload
+- [x] Expansión de LetterSystem (+233%)
 
 ### 📋 Milestone 6: PDF Export & Persistence
 - [ ] Sistema de impresión a PDF real
@@ -259,10 +312,12 @@ res://
 │   ├── PlayerDataManager.gd   # Gestión de semillas anónimas
 │   ├── RiverGenerator.gd      # Generación procedural
 │   ├── Protocol47.gd          # Sistema de degradación
-│   └── AudioManager.tscn      # Sistema de audio centralizado
+│   ├── AudioManager.tscn      # Sistema de audio centralizado
+│   └── AchievementManager.gd  # Sistema de logros
 ├── core/
 │   └── systems/
-│       └── LetterSystem.gd    # Sistema de cartas
+│       ├── LetterSystem.gd    # Sistema de cartas (100+ templates)
+│       └── SpecialEvents.gd   # Sistema de eventos especiales
 ├── entities/
 │   ├── Player/
 │   │   ├── Player.gd
@@ -272,7 +327,9 @@ res://
 │   │   ├── Remy.gd
 │   │   ├── Remy.tscn
 │   │   ├── Mara.gd
-│   │   └── Mara.tscn
+│   │   ├── Mara.tscn
+│   │   ├── Silas.gd           # El Puente que Habla
+│   │   └── Silas.tscn
 │   └── Structures/
 │       ├── BlueHouse.gd
 │       ├── BlueHouse.tscn
@@ -307,6 +364,7 @@ res://
 ├── MILESTONE2.md
 ├── MILESTONE3.md
 ├── MILESTONE4.md
+├── MILESTONE5.md
 └── README.md
 ```
 
