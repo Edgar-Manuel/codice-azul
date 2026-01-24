@@ -18,6 +18,8 @@ var blue_house_scene = preload("res://entities/Structures/BlueHouse.tscn")
 var bridge_scene = preload("res://entities/Structures/Bridge.tscn")
 var remy_scene = preload("res://entities/NPC/Remy.tscn")
 var mara_scene = preload("res://entities/NPC/Mara.tscn")
+var water_particles_scene = preload("res://particles/WaterParticles.tscn")
+var deletion_effect_scene = preload("res://particles/DeletionEffect.tscn")
 
 func _ready():
 	print("[Main] Iniciando CODICE AZUL...")
@@ -69,7 +71,8 @@ func _load_river_section(km: int):
 	var section_data = {
 		"bridges": [],
 		"houses": [],
-		"npcs": []
+		"npcs": [],
+		"particles": []
 	}
 
 	# Instanciar puente
@@ -88,6 +91,9 @@ func _load_river_section(km: int):
 
 	# Instanciar NPCs según condiciones
 	_spawn_npcs_for_section(km, section, section_data)
+
+	# Instanciar partículas de agua a lo largo del río
+	_spawn_water_particles_for_section(km, section_data)
 
 	loaded_sections[km] = section_data
 
@@ -110,6 +116,19 @@ func _spawn_npcs_for_section(km: int, section: Dictionary, section_data: Diction
 		add_child(mara)
 		section_data["npcs"].append(mara)
 		print("[Main] Mara spawned en km %d (pausa larga)" % km)
+
+func _spawn_water_particles_for_section(km: int, section_data: Dictionary):
+	"""
+	Spawns water particles along the river for visual ambience
+	"""
+	# Spawn 3 particle systems per section (every ~3.3m along the 10m section)
+	for i in range(3):
+		var water_particles = water_particles_scene.instantiate()
+		# Position along the river center, spaced out
+		var z_offset = km * 10.0 + (i * 3.5) + randf_range(-1.0, 1.0)
+		water_particles.position = Vector3(0, 0.2, z_offset)
+		add_child(water_particles)
+		section_data["particles"].append(water_particles)
 
 func _unload_river_section(km: int):
 	"""
@@ -137,6 +156,12 @@ func _unload_river_section(km: int):
 		for npc in section["npcs"]:
 			if is_instance_valid(npc):
 				npc.queue_free()
+
+	# Liberar partículas
+	if section.has("particles"):
+		for particle in section["particles"]:
+			if is_instance_valid(particle):
+				particle.queue_free()
 
 	loaded_sections.erase(km)
 
@@ -201,6 +226,39 @@ func _on_entity_deleted(entity_id: String, reason: String):
 	Callback cuando Protocol47 borra una entidad
 	"""
 	print("[Main] Entidad borrada: %s - Razón: %s" % [entity_id, reason])
+
+	# Encontrar la entidad para obtener su posición antes de borrarla
+	var entity_position = Vector3.ZERO
+	var entity_found = false
+
+	# Buscar en todas las secciones cargadas
+	for section in loaded_sections.values():
+		# Buscar en casas
+		for house in section["houses"]:
+			if is_instance_valid(house) and house.house_id == entity_id:
+				entity_position = house.global_position
+				entity_found = true
+				break
+		# Buscar en NPCs
+		if not entity_found:
+			for npc in section["npcs"]:
+				if is_instance_valid(npc) and npc.get("npc_id") == entity_id:
+					entity_position = npc.global_position
+					entity_found = true
+					break
+		if entity_found:
+			break
+
+	# Spawn deletion effect
+	if entity_found:
+		var deletion_effect = deletion_effect_scene.instantiate()
+		deletion_effect.position = entity_position
+		add_child(deletion_effect)
+		deletion_effect.emitting = true
+		# Auto-cleanup after effect finishes
+		await get_tree().create_timer(2.0).timeout
+		if is_instance_valid(deletion_effect):
+			deletion_effect.queue_free()
 
 	# Generar carta de Protocol47
 	letter_system.create_protocol47_letter(entity_id, reason)

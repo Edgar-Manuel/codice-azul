@@ -36,20 +36,36 @@ func _setup_visuals():
 	"""
 	# Crear mesh de casa (cubo simple por ahora)
 	if mesh_instance:
-		var material = StandardMaterial3D.new()
-
-		# Color depende del estado
+		# Casas doradas usan shader especial
 		if is_golden_flag:
-			material.albedo_color = Color(1.0, 0.84, 0.0)  # Dorado
-		elif is_printed_flag:
-			material.albedo_color = house_color.lightened(0.3)  # Más brillante
+			var golden_material = load("res://materials/golden_house_material.tres")
+			if golden_material:
+				mesh_instance.material_override = golden_material.duplicate()
+			else:
+				# Fallback si no se encuentra el material
+				var material = StandardMaterial3D.new()
+				material.albedo_color = Color(1.0, 0.84, 0.0)
+				material.emission_enabled = true
+				material.emission = Color(1.0, 0.9, 0.5)
+				material.emission_energy = 0.8
+				material.metallic = 0.4
+				mesh_instance.material_override = material
 		else:
-			material.albedo_color = house_color
+			# Casas normales o impresas
+			var material = StandardMaterial3D.new()
 
-		material.metallic = 0.2
-		material.roughness = 0.7
+			if is_printed_flag:
+				material.albedo_color = house_color.lightened(0.3)  # Más brillante
+				material.emission_enabled = true
+				material.emission = house_color.lightened(0.5)
+				material.emission_energy = 0.2  # Ligera emisión
+			else:
+				material.albedo_color = house_color
 
-		mesh_instance.material_override = material
+			material.metallic = 0.2
+			material.roughness = 0.7
+
+			mesh_instance.material_override = material
 
 func _connect_signals():
 	"""

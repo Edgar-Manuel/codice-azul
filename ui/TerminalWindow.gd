@@ -178,12 +178,16 @@ func _on_glitch_timeout():
 	Aplica efecto de glitch
 	"""
 	if glitch_intensity > 0.0:
-		# Glitch en el texto
+		# Glitch en el texto (posición)
 		var offset = Vector2(
 			randf_range(-3, 3) * glitch_intensity,
 			randf_range(-3, 3) * glitch_intensity
 		)
 		panel.position = offset
+
+		# Aplicar intensidad al shader
+		if panel.material:
+			panel.material.set_shader_parameter("glitch_intensity", glitch_intensity)
 
 		# Reducir intensidad
 		glitch_intensity *= 0.8
@@ -191,9 +195,13 @@ func _on_glitch_timeout():
 		if glitch_intensity < 0.05:
 			glitch_intensity = 0.0
 			panel.position = Vector2.ZERO
+			if panel.material:
+				panel.material.set_shader_parameter("glitch_intensity", 0.0)
 			glitch_timer.stop()
 	else:
 		panel.position = Vector2.ZERO
+		if panel.material:
+			panel.material.set_shader_parameter("glitch_intensity", 0.0)
 		glitch_timer.stop()
 
 func _input(event):

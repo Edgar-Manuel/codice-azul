@@ -4,11 +4,17 @@ extends BaseNPC
 
 @export var reflection_day: int = 3  # Día de sesión que refleja
 
+var pixelation_material: ShaderMaterial
+var pixelation_tween: Tween
+
 func _ready():
 	super._ready()
 	npc_id = "remy_reflection"
 	npc_name = "Remy"
 	dialogue_style = "echo"
+
+	# Cargar material de pixelación
+	pixelation_material = load("res://materials/pixelation_material.tres").duplicate()
 
 	print("[Remy] El Reflejo inicializado")
 
@@ -58,13 +64,19 @@ func _pixelate_face():
 	"""
 	Aplica shader de pixelización para revelar la cara del jugador
 	"""
-	if mesh_instance and mesh_instance.material_override:
-		# TODO: Aplicar shader de pixelización
-		print("[Remy] Pixelizando cara para revelar reflejo del jugador")
+	if not mesh_instance or not pixelation_material:
+		return
 
-		# Por ahora, solo cambiar color a más brillante
-		var mat = mesh_instance.material_override as StandardMaterial3D
-		if mat:
-			mat.emission_enabled = true
-			mat.emission = Color(0.5, 0.5, 1.0)
-			mat.emission_energy = 0.5
+	print("[Remy] Pixelizando cara para revelar reflejo del jugador")
+
+	# Aplicar material de pixelación
+	mesh_instance.material_override = pixelation_material
+
+	# Animar pixelación de 0 a 1 en 2 segundos
+	if pixelation_tween:
+		pixelation_tween.kill()
+
+	pixelation_tween = create_tween()
+	pixelation_tween.tween_property(pixelation_material, "shader_parameter/pixelation_amount", 1.0, 2.0)
+	pixelation_tween.set_ease(Tween.EASE_IN_OUT)
+	pixelation_tween.set_trans(Tween.TRANS_CUBIC)
