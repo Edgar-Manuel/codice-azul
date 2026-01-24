@@ -25,6 +25,9 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 ## 🎮 Estado del Desarrollo
 
+**Versión Actual**: 0.2.0-alpha
+**Progreso**: 2/6 Milestones Completados (33%)
+
 ### ✅ Implementado (Milestone 1 - Completado)
 
 #### Sistemas Core
@@ -65,15 +68,53 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
   - Renderizado por distancia (chunking)
   - Iluminación que cambia según bioma
 
+### ✅ Implementado (Milestone 2 - Completado)
+
+#### UI Systems
+- ✅ **LetterUI** - Interfaz visual de cartas
+  - Animación de máquina de escribir
+  - Cola de cartas secuencial
+  - Botones de imprimir y cerrar
+  - Fade in/out animations
+- ✅ **TerminalWindow** - Terminal de Protocol47
+  - Logs en tiempo real
+  - Indicador de amenaza (THREAT %)
+  - Sistema de comandos interactivos (help, status, override, etc.)
+  - Efecto de glitch visual
+  - Minimizable (F1)
+- ✅ **GameHUD** - HUD del jugador
+  - Kilómetro actual
+  - Nombre del bioma
+  - Estadísticas (puentes, casas, tiempo)
+  - Sistema de notificaciones temporales
+
+#### NPCs Adicionales
+- ✅ **Mara** - La Carta Anónima
+  - Aparece en pausas largas (>2min) cada 100km
+  - Entrega cartas de otros jugadores (mock)
+  - Sistema de importación de cartas
+  - Preparado para servidor real
+
+#### Integration
+- ✅ Spawning dinámico de NPCs en Main.gd
+- ✅ CanvasLayer con todos los UI elements
+- ✅ Conexión de señales entre sistemas
+- ✅ 810+ líneas de código nuevo
+
+📄 **Documentación detallada**: Ver `MILESTONE2.md`
+
 ---
 
 ## 🗺️ Roadmap
 
-### Milestone 2 (Semana 2): Sistema de Cartas
-- [ ] UI para mostrar cartas (LetterUI.tscn)
-- [ ] Integración completa con PlayerDataManager
-- [ ] Animaciones de aparición de cartas
-- [ ] Sonidos de escritura
+### ✅ Milestone 2 (Semana 2): Sistema de Cartas - COMPLETADO
+- [x] UI para mostrar cartas (LetterUI.tscn)
+- [x] Integración completa con PlayerDataManager
+- [x] Animaciones de aparición de cartas (typewriter effect)
+- [x] Terminal de Protocol47 con comandos interactivos
+- [x] HUD del jugador con estadísticas
+- [x] Mara NPC para cartas inter-jugador (mock)
+- [x] Sistema de notificaciones y hints
 
 ### Milestone 3 (Semana 3): Protocolo 47 UI
 - [ ] Terminal window que muestra logs
@@ -245,12 +286,24 @@ godot4 --path . scenes/Main.tscn
 
 ### Controles
 
+#### Movimiento
 - **WASD** - Moverse
 - **Mouse** - Mirar alrededor
 - **ESC** - Liberar/capturar cursor
-- **Enter** - Guardar juego (debug)
-- **F2** - Generar carta manual (debug)
-- **Backspace** - Ver logs de Protocol47 (debug)
+
+#### Interacción
+- **E** - Recibir carta de Mara (cuando está cerca)
+- **SPACE** - Saltar animación de escritura (en cartas)
+
+#### UI
+- **F1** - Toggle Terminal de Protocol47
+- **~** (tilde) - Enfocar input de terminal
+- **ESC** - Cerrar carta actual
+
+#### Debug
+- **Enter** - Guardar juego
+- **F2** - Generar carta manual
+- **Backspace** - Ver logs en consola
 
 ---
 
