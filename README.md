@@ -25,8 +25,8 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 ## 🎮 Estado del Desarrollo
 
-**Versión Actual**: 0.2.0-alpha
-**Progreso**: 2/6 Milestones Completados (33%)
+**Versión Actual**: 0.4.0-alpha
+**Progreso**: 4/6 Milestones Completados (66%)
 
 ### ✅ Implementado (Milestone 1 - Completado)
 
@@ -103,41 +103,149 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 📄 **Documentación detallada**: Ver `MILESTONE2.md`
 
+### ✅ Implementado (Milestone 3 - Audio System - Completado)
+
+#### AudioManager Autoload
+- ✅ **Centralizado audio system**
+  - 5 audio buses (Master, Music, SFX, UI, Ambient)
+  - Sound pools (10 SFX + 5 UI players)
+  - Music transition system con fade in/out
+  - Volume control independiente por bus
+
+#### Audio Integration
+- ✅ **UI Sounds**
+  - Typing sound en LetterUI (typewriter effect)
+  - Letter open/close sounds
+  - Button click feedback
+- ✅ **Protocol47 Sounds**
+  - Glitch effects en terminal
+  - Warning/deletion sounds
+  - Override success/fail feedback
+- ✅ **World Sounds**
+  - Footstep system en Player (grass/wood detection)
+  - Bridge crossing sounds
+  - Door opening sounds en BlueHouse
+- ✅ **NPC Sounds**
+  - NPC appear/speak sounds en BaseNPC
+- ✅ **Music System**
+  - Biome-based music changes
+  - Automatic transitions en Main.gd
+
+#### Placeholder System
+- ✅ Audio infraestructura completa sin archivos reales
+- ✅ Debug logging para desarrollo
+- ✅ Documentación completa en `audio/README.md`
+
+📄 **Documentación detallada**: Ver `MILESTONE3.md`
+
+### ✅ Implementado (Milestone 4 - Visual Improvements - Completado)
+
+#### Custom Shaders
+- ✅ **Pixelation Shader** (`shaders/pixelation.gdshader`)
+  - Gradual face reveal para Remy NPC
+  - Smooth Tween animation (2 seconds)
+  - Controllable intensity y pixel size
+- ✅ **Glitch Shader** (`shaders/glitch.gdshader`)
+  - Digital distortion para Protocol47 terminal
+  - Chromatic aberration y line shifts
+  - Random pixel corruption
+  - Intensidad basada en threat level
+- ✅ **Golden Emission Shader** (`shaders/golden_emission.gdshader`)
+  - Pulsing golden glow para casas protegidas
+  - Customizable emission color/intensity
+  - Aplicado a printed/golden flag houses
+- ✅ **Vignette Shader** (`shaders/vignette.gdshader`)
+  - Subtle edge darkening para atmósfera
+  - Screen overlay con parámetros configurables
+
+#### Particle Systems
+- ✅ **Water Particles** (`particles/WaterParticles.tscn`)
+  - 100 GPUParticles3D para river ambience
+  - Blue transparent spheres con movimiento sutil
+  - 3 systems por 10m river section
+  - Dynamic loading/unloading con sections
+- ✅ **Deletion Effect** (`particles/DeletionEffect.tscn`)
+  - One-shot explosion (50 red pixels)
+  - Triggers en Protocol47 deletions
+  - Explosive emission con gravity fallback
+  - Auto-cleanup tras 2 segundos
+
+#### Post-Processing
+- ✅ **Environment Enhancements**
+  - Multi-level glow system (levels 1-4)
+  - Enhanced bloom y intensity
+  - Color adjustments (+5% contrast, +10% saturation)
+  - Vignette overlay para depth y focus
+
+#### Visual Integration
+- ✅ Remy con pixelation shader animation
+- ✅ BlueHouse con golden emission para protected houses
+- ✅ TerminalWindow con glitch shader animado
+- ✅ Main scene con water particles system
+- ✅ Deletion effects con entity position lookup
+
+📄 **Documentación detallada**: Ver `MILESTONE4.md`
+
 ---
 
 ## 🗺️ Roadmap
 
-### ✅ Milestone 2 (Semana 2): Sistema de Cartas - COMPLETADO
-- [x] UI para mostrar cartas (LetterUI.tscn)
-- [x] Integración completa con PlayerDataManager
-- [x] Animaciones de aparición de cartas (typewriter effect)
-- [x] Terminal de Protocol47 con comandos interactivos
-- [x] HUD del jugador con estadísticas
+### ✅ Milestone 1 (Semana 1): Core Systems - COMPLETADO
+- [x] PlayerDataManager con SHA256 hashing
+- [x] RiverGenerator procedural
+- [x] Protocol47 degradation system
+- [x] LetterSystem con plantillas poéticas
+- [x] Entidades básicas (Player, BlueHouse, Bridge, Remy)
+- [x] Main scene con dynamic loading
+
+### ✅ Milestone 2 (Semana 2): UI Systems - COMPLETADO
+- [x] LetterUI con typewriter effect
+- [x] TerminalWindow con comandos interactivos
+- [x] GameHUD con estadísticas
 - [x] Mara NPC para cartas inter-jugador (mock)
-- [x] Sistema de notificaciones y hints
+- [x] Sistema de notificaciones
 
-### Milestone 3 (Semana 3): Protocolo 47 UI
-- [ ] Terminal window que muestra logs
-- [ ] Efectos visuales de glitch al borrar
-- [ ] Sonidos de degradación
-- [ ] Mecánica de "override" interactiva
+### ✅ Milestone 3: Audio System - COMPLETADO
+- [x] AudioManager autoload con buses
+- [x] Sound pools para SFX y UI
+- [x] Music transition system
+- [x] Integration en todas las entidades
+- [x] Footstep system en Player
+- [x] Audio documentation completa
 
-### Milestone 4 (Semana 4): NPCs Avanzados
-- [ ] Mara (sistema de cartas inter-jugador)
-- [ ] Silas (puente hablante funcional)
-- [ ] Pool de cartas de otros jugadores (mock data)
+### ✅ Milestone 4: Visual Improvements - COMPLETADO
+- [x] 4 custom shaders (pixelation, glitch, golden emission, vignette)
+- [x] 2 particle systems (water, deletion effect)
+- [x] Post-processing (glow, color adjustment)
+- [x] Visual integration en todos los sistemas
+- [x] Performance optimization
 
-### Milestone 5 (Semana 5): Persistencia Ética
-- [ ] Sistema de impresión a PDF
+### 🔄 Milestone 5: More Content (En Progreso)
+- [ ] Silas NPC (puente hablante funcional)
+- [ ] Más plantillas de cartas (20+ templates)
+- [ ] Eventos especiales en km importantes
+- [ ] Achievement/logros system
+- [ ] Más variedad de biomas
+
+### 📋 Milestone 6: PDF Export & Persistence
+- [ ] Sistema de impresión a PDF real
 - [ ] Generación de QR codes
 - [ ] Sistema de importación desde QR
+- [ ] Golden houses con visual upgrade
 - [ ] Pantalla de consentimiento
 
-### Milestone 6 (Semana 6): Pulido
+### 📋 Milestone 7: Main Menu & Polish
 - [ ] Menú principal con lore
 - [ ] Configuración de accesibilidad
+- [ ] Tutorial/onboarding
+- [ ] Credits screen
+
+### 📋 Milestone 8: Testing & Deployment
+- [ ] Bugfixing completo
+- [ ] Performance optimization
 - [ ] Auditoría de privacidad
 - [ ] Builds para Windows/Linux/Mac
+- [ ] Itch.io deployment
 
 ---
 
@@ -150,7 +258,8 @@ res://
 ├── _autoload/                 # Singletons (sistemas globales)
 │   ├── PlayerDataManager.gd   # Gestión de semillas anónimas
 │   ├── RiverGenerator.gd      # Generación procedural
-│   └── Protocol47.gd          # Sistema de degradación
+│   ├── Protocol47.gd          # Sistema de degradación
+│   └── AudioManager.tscn      # Sistema de audio centralizado
 ├── core/
 │   └── systems/
 │       └── LetterSystem.gd    # Sistema de cartas
@@ -161,7 +270,9 @@ res://
 │   ├── NPC/
 │   │   ├── BaseNPC.gd
 │   │   ├── Remy.gd
-│   │   └── Remy.tscn
+│   │   ├── Remy.tscn
+│   │   ├── Mara.gd
+│   │   └── Mara.tscn
 │   └── Structures/
 │       ├── BlueHouse.gd
 │       ├── BlueHouse.tscn
@@ -170,8 +281,32 @@ res://
 ├── scenes/
 │   ├── Main.gd
 │   └── Main.tscn
-├── ui/                        # (Pendiente)
+├── ui/
+│   ├── LetterUI.tscn          # Interfaz de cartas
+│   ├── TerminalWindow.tscn    # Terminal de Protocol47
+│   ├── GameHUD.tscn           # HUD del jugador
+│   └── VignetteOverlay.tscn   # Post-processing overlay
+├── shaders/
+│   ├── pixelation.gdshader    # Shader de pixelación (Remy)
+│   ├── glitch.gdshader        # Shader de glitch (Protocol47)
+│   ├── golden_emission.gdshader # Shader de emisión dorada
+│   └── vignette.gdshader      # Shader de viñeta
+├── materials/
+│   ├── pixelation_material.tres
+│   └── golden_house_material.tres
+├── particles/
+│   ├── WaterParticles.tscn    # Partículas de agua
+│   └── DeletionEffect.tscn    # Efecto de borrado
+├── audio/
+│   ├── music/                 # Música por bioma (placeholders)
+│   ├── sfx/                   # Efectos de sonido (placeholders)
+│   └── README.md              # Documentación de audio
 ├── project.godot
+├── default_bus_layout.tres    # Configuración de audio buses
+├── MILESTONE1.md
+├── MILESTONE2.md
+├── MILESTONE3.md
+├── MILESTONE4.md
 └── README.md
 ```
 
@@ -349,10 +484,10 @@ Este juego explora:
 
 ### Áreas que necesitan ayuda
 - [ ] Arte 2D/3D para casas y puentes
-- [ ] Música generativa
-- [ ] Shaders para efectos de glitch
+- [ ] Música generativa (assets de audio reales)
 - [ ] Testing en diferentes plataformas
 - [ ] Traducciones (EN, PT, FR)
+- [ ] Optimización de shaders para hardware antiguo
 
 ### Guidelines
 1. Respeta la privacidad del jugador (no añadas telemetría)
