@@ -1,0 +1,40 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="CODICE AZUL"
+config/description="Un juego para enviarte cartas a ti mismo"
+config/version="0.1.0-prealpha"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.2", "Mobile")
+config/icon="res://icon.svg"
+
+[autoload]
+
+PlayerDataManager="*res://_autoload/PlayerDataManager.gd"
+RiverGenerator="*res://_autoload/RiverGenerator.gd"
+Protocol47="*res://_autoload/Protocol47.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=2
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+
+[privacy]
+
+network/ssl/certificates=""

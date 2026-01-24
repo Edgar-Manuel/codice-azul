@@ -1,0 +1,171 @@
+extends Node3D
+## Bridge - Puente sobre el río
+## Algunos puentes hablan (Silas)
+
+signal bridge_crossed(bridge_id: String)
+signal bridge_weight_exceeded(bridge_id: String)
+signal player_on_bridge(bridge_id: String)
+
+@export var bridge_id: String = ""
+@export var material_type: String = "wood"  # wood, stone, rope, memory
+@export var state: String = "stable"  # stable, ruin, collapsed
+@export var bridge_name: String = ""
+@export var weight_limit: float = 100.0
+@export var kilometer: int = 0
+@export var has_dialogue: bool = false
+
+var is_crossed: bool = false
+var player_on_bridge: bool = false
+var current_weight: float = 0.0
+
+@onready var mesh_instance: MeshInstance3D = $MeshInstance3D
+@onready var area: Area3D = $Area3D
+@onready var collision_shape: CollisionShape3D = $Area3D/CollisionShape3D
+@onready var static_body: StaticBody3D = $StaticBody3D
+
+func _ready():
+	add_to_group("bridges")
+	_setup_visuals()
+	_connect_signals()
+
+	print("[Bridge] Puente %s creado en km %d" % [bridge_id, kilometer])
+
+func _setup_visuals():
+	"""
+	Configura la apariencia visual del puente
+	"""
+	if mesh_instance:
+		var material = StandardMaterial3D.new()
+
+		# Color según material
+		match material_type:
+			"wood":
+				material.albedo_color = Color(0.6, 0.4, 0.2)
+			"stone":
+				material.albedo_color = Color(0.5, 0.5, 0.5)
+			"rope":
+				material.albedo_color = Color(0.7, 0.6, 0.4)
+			"memory":
+				material.albedo_color = Color(0.8, 0.8, 1.0)
+				material.emission_enabled = true
+				material.emission = Color(0.5, 0.5, 1.0)
+
+		# Estado afecta opacidad
+		match state:
+			"ruin":
+				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				material.albedo_color.a = 0.7
+			"collapsed":
+				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				material.albedo_color.a = 0.3
+
+		material.roughness = 0.8
+		mesh_instance.material_override = material
+
+func _connect_signals():
+	"""
+	Conecta señales del Area3D
+	"""
+	if area:
+		area.body_entered.connect(_on_body_entered)
+		area.body_exited.connect(_on_body_exited)
+
+func initialize(data: Dictionary):
+	"""
+	Inicializa el puente con datos del RiverGenerator
+	"""
+	bridge_id = data.get("id", "bridge_unknown")
+	material_type = data.get("material", "wood")
+	state = data.get("state", "stable")
+	bridge_name = data.get("name", "Puente Sin Nombre")
+	weight_limit = data.get("weight_limit", 100.0)
+	is_crossed = data.get("crossed", false)
+	kilometer = data.get("position", Vector3.ZERO).z / 10.0
+	has_dialogue = data.get("has_dialogue", false)
+
+	# Posicionar en el mundo
+	position = data.get("position", Vector3.ZERO)
+
+	_setup_visuals()
+
+func cross_bridge(player_weight: float = 10.0):
+	"""
+	El jugador cruza el puente
+	"""
+	if is_crossed:
+		return
+
+	current_weight = player_weight
+
+	# Verificar límite de peso
+	if current_weight > weight_limit:
+		print("[Bridge] ¡Peso excedido! Puente %s se colapsa" % bridge_id)
+		state = "collapsed"
+		_setup_visuals()
+		emit_signal("bridge_weight_exceeded", bridge_id)
+		return
+
+	is_crossed = true
+	print("[Bridge] Puente %s cruzado" % bridge_id)
+
+	emit_signal("bridge_crossed", bridge_id)
+
+	# Generar carta sobre cruzar el puente
+	var letter_system = get_node_or_null("/root/Main/LetterSystem")
+	if letter_system and letter_system.has_method("register_action"):
+		letter_system.register_action({
+			"type": "cross_bridge",
+			"kilometer": kilometer,
+			"bridge_weight": weight_limit,
+			"my_weight": player_weight,
+			"timestamp": Time.get_unix_time_from_system()
+		})
+
+	# Registrar acción en PlayerDataManager
+	PlayerDataManager.register_action("cross_bridge", {"bridge_id": bridge_id})
+
+	# Si tiene diálogo (Silas), mostrar
+	if has_dialogue:
+		_speak_silas()
+
+func _speak_silas():
+	"""
+	Silas (el puente vivo) habla
+	"""
+	var emotional_weight = PlayerDataManager.playtime_seconds / 60.0  # minutos jugados
+	var willpower = 1.0 - PlayerDataManager.protocol47_affinity
+
+	var dialogue = "Peso emotivo: %.1f kg. Resistencia: %.2f. ¿Seguro que quieres cruzarme?" % [
+		emotional_weight,
+		willpower
+	]
+
+	print("[Silas] %s" % dialogue)
+
+	# TODO: Mostrar en UI de diálogo
+
+func _on_body_entered(body):
+	"""
+	Detecta cuando el jugador entra al puente
+	"""
+	if body.is_in_group("player"):
+		player_on_bridge = true
+		emit_signal("player_on_bridge", bridge_id)
+		print("[Bridge] Jugador sobre puente %s" % bridge_id)
+
+		# Cruzar automáticamente
+		cross_bridge()
+
+func _on_body_exited(body):
+	"""
+	Detecta cuando el jugador sale del puente
+	"""
+	if body.is_in_group("player"):
+		player_on_bridge = false
+		current_weight = 0.0
+
+func get_bridge_id() -> String:
+	"""
+	Retorna el ID del puente
+	"""
+	return bridge_id
