@@ -8,6 +8,9 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $Camera3D
 
 var gravity: float = 9.8
+var footstep_timer: float = 0.0
+var footstep_interval: float = 0.5  # Tiempo entre pasos
+var is_walking: bool = false
 
 func _ready():
 	add_to_group("player")
@@ -40,11 +43,29 @@ func _physics_process(delta):
 	if direction:
 		velocity.x = direction.x * move_speed
 		velocity.z = direction.z * move_speed
+		is_walking = true
 	else:
 		velocity.x = move_toward(velocity.x, 0, move_speed)
 		velocity.z = move_toward(velocity.z, 0, move_speed)
+		is_walking = false
 
 	move_and_slide()
 
+	# Sonidos de pasos
+	if is_walking and is_on_floor():
+		footstep_timer += delta
+		if footstep_timer >= footstep_interval:
+			footstep_timer = 0.0
+			_play_footstep()
+
 	# Actualizar kilómetro actual en PlayerDataManager
 	PlayerDataManager.current_km = int(position.z / 10.0)
+
+func _play_footstep():
+	"""
+	Reproduce sonido de paso
+	"""
+	# Detectar superficie (por ahora siempre grass)
+	var surface = "grass"  # TODO: Detectar si está en puente (wood)
+
+	AudioManager.play_sfx("footstep_" + surface, 0.2, -10.0)  # Pitch variation, volumen bajo

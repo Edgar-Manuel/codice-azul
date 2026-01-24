@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 PlayerDataManager="*res://_autoload/PlayerDataManager.gd"
 RiverGenerator="*res://_autoload/RiverGenerator.gd"
 Protocol47="*res://_autoload/Protocol47.gd"
+AudioManager="*res://_autoload/AudioManager.tscn"
 
 [display]
 
@@ -38,3 +39,7 @@ textures/vram_compression/import_etc2_astc=true
 [privacy]
 
 network/ssl/certificates=""
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"

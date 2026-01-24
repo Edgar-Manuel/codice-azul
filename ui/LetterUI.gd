@@ -44,9 +44,9 @@ func _process(delta):
 			current_char_index += 1
 			_update_visible_text()
 
-			# Sonido de tecleo
-			if typing_sound and current_char_index % 3 == 0:
-				typing_sound.play()
+			# Sonido de tecleo (cada 3 caracteres para no saturar)
+			if current_char_index % 3 == 0:
+				AudioManager.play_ui_sound("typing")
 
 func _on_letter_created(letter: Dictionary):
 	"""
@@ -89,6 +89,9 @@ func _show_next_letter():
 	modulate.a = 0.0
 	show()
 
+	# Sonido de abrir carta
+	AudioManager.play_ui_sound("letter_open")
+
 	var tween = create_tween()
 	tween.tween_property(self, "modulate:a", 1.0, fade_in_duration)
 
@@ -124,6 +127,9 @@ func _close_letter():
 	"""
 	Cierra la carta con animación
 	"""
+	# Sonido de cerrar carta
+	AudioManager.play_ui_sound("letter_close")
+
 	var tween = create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, fade_in_duration)
 	tween.finished.connect(_on_close_finished)

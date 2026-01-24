@@ -101,6 +101,9 @@ func _schedule_deletion():
 	_log_protocol("SCHEDULED_DELETE: %s - Razón: %s" % [target["id"], deletion_item["reason"]])
 	_speak("Entidad %s marcada para eliminación. Razón: %s" % [target["id"], deletion_item["reason"]])
 
+	# Sonido de advertencia
+	AudioManager.play_sfx("warning")
+
 	emit_signal("deletion_scheduled", deletion_item["entity_id"], deletion_warning_time)
 
 func _get_deletable_entities() -> Array:
@@ -180,6 +183,9 @@ func _execute_deletion(item: Dictionary):
 	_log_protocol("EXECUTING_DELETE: %s" % item["entity_id"])
 	_speak("Deploying delete: %s" % item["entity_id"])
 
+	# Sonido de borrado
+	AudioManager.play_sfx("deletion")
+
 	# Buscar y eliminar nodo
 	var entity_found = false
 
@@ -251,12 +257,20 @@ func attempt_save(entity_id: String, action: String = "override") -> bool:
 		entities_saved += 1
 		_log_protocol("OVERRIDE_SUCCESS: Entidad %s preservada" % entity_id)
 		_speak("Override exitoso. Entidad preservada.")
+
+		# Sonido de éxito
+		AudioManager.play_sfx("override_success")
+
 		emit_signal("override_attempted", entity_id, true)
 		return true
 	else:
 		# Fallo: el borrado continúa
 		_log_protocol("OVERRIDE_FAILED: Resistencia insuficiente")
 		_speak("Override fallido. Deploying delete.")
+
+		# Sonido de fallo
+		AudioManager.play_sfx("override_fail")
+
 		emit_signal("override_attempted", entity_id, false)
 		return false
 
@@ -327,6 +341,9 @@ func _speak(message: String):
 	"""
 	El protocolo "habla" (emite señal para UI)
 	"""
+	# Sonido de glitch cuando habla
+	AudioManager.play_sfx("glitch", 0.1)  # Pequeña variación de pitch
+
 	emit_signal("protocol_speaking", message)
 
 func get_logs(count: int = 10) -> Array:

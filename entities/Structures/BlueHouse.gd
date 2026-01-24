@@ -87,6 +87,9 @@ func open_house():
 	is_open = true
 	print("[BlueHouse] Casa %s abierta. Contenido: %s" % [house_id, house_content])
 
+	# Sonido de puerta abriéndose
+	AudioManager.play_sfx("door_open")
+
 	emit_signal("house_opened", house_id)
 
 	# Generar carta sobre abrir la puerta

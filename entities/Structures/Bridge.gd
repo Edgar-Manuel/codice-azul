@@ -108,6 +108,9 @@ func cross_bridge(player_weight: float = 10.0):
 	is_crossed = true
 	print("[Bridge] Puente %s cruzado" % bridge_id)
 
+	# Sonido de cruzar puente
+	AudioManager.play_sfx("bridge_cross")
+
 	emit_signal("bridge_crossed", bridge_id)
 
 	# Generar carta sobre cruzar el puente

@@ -169,6 +169,9 @@ func _on_biome_changed(biome_name: String, km: int):
 	# Cambiar iluminación según bioma
 	_update_lighting_for_biome(biome_name)
 
+	# Cambiar música según bioma
+	AudioManager.play_music(biome_name, true)
+
 func _update_lighting_for_biome(biome_name: String):
 	"""
 	Actualiza la iluminación según el bioma
