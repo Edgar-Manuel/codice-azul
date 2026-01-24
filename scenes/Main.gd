@@ -6,8 +6,10 @@ extends Node3D
 @export var cleanup_distance_km: int = 10  # Cuántos km atrás mantener
 
 var letter_system: LetterSystem
+var special_events: SpecialEvents
 var current_km: int = 0
 var loaded_sections: Dictionary = {}  # {km: {bridges: [], houses: []}}
+var last_checked_km: int = -1  # Para evitar chequear eventos múltiples veces
 
 @onready var player: CharacterBody3D = $Player
 @onready var world_environment: WorldEnvironment = $WorldEnvironment
@@ -18,6 +20,7 @@ var blue_house_scene = preload("res://entities/Structures/BlueHouse.tscn")
 var bridge_scene = preload("res://entities/Structures/Bridge.tscn")
 var remy_scene = preload("res://entities/NPC/Remy.tscn")
 var mara_scene = preload("res://entities/NPC/Mara.tscn")
+var silas_scene = preload("res://entities/NPC/Silas.tscn")
 var water_particles_scene = preload("res://particles/WaterParticles.tscn")
 var deletion_effect_scene = preload("res://particles/DeletionEffect.tscn")
 
@@ -28,6 +31,11 @@ func _ready():
 	letter_system = LetterSystem.new()
 	letter_system.name = "LetterSystem"
 	add_child(letter_system)
+
+	# Crear instancia del SpecialEvents
+	special_events = SpecialEvents.new()
+	special_events.name = "SpecialEvents"
+	add_child(special_events)
 
 	# Generar carta de bienvenida
 	if PlayerDataManager.days_since_first_launch == 0:
@@ -49,6 +57,7 @@ func _connect_signals():
 	RiverGenerator.biome_changed.connect(_on_biome_changed)
 	Protocol47.entity_deleted.connect(_on_entity_deleted)
 	Protocol47.threat_level_changed.connect(_on_threat_level_changed)
+	AchievementManager.achievement_unlocked.connect(_on_achievement_unlocked)
 
 func _generate_initial_river():
 	"""
@@ -109,6 +118,21 @@ func _spawn_npcs_for_section(km: int, section: Dictionary, section_data: Diction
 		section_data["npcs"].append(remy)
 		print("[Main] Remy spawned en km %d (primo)" % km)
 
+	# Silas aparece en potencias de 2 (2, 4, 8, 16, 32, 64, 128, 256...)
+	if _is_power_of_two(km) and km > 0:
+		var silas = silas_scene.instantiate()
+		silas.attached_bridge_km = km
+		# Posicionar junto al puente del kilómetro
+		silas.position = Vector3(3, 0, km * 10.0)
+		add_child(silas)
+		section_data["npcs"].append(silas)
+
+		# Vincular Silas al puente de la sección
+		if section_data["bridges"].size() > 0:
+			silas.attach_to_bridge(section_data["bridges"][0])
+
+		print("[Main] Silas spawned en km %d (potencia de 2)" % km)
+
 	# Mara aparece si el jugador está en pausa larga en kilómetros especiales
 	if km % 100 == 0 and PlayerDataManager.get_idle_time() > 120.0:
 		var mara = mara_scene.instantiate()
@@ -116,6 +140,14 @@ func _spawn_npcs_for_section(km: int, section: Dictionary, section_data: Diction
 		add_child(mara)
 		section_data["npcs"].append(mara)
 		print("[Main] Mara spawned en km %d (pausa larga)" % km)
+
+func _is_power_of_two(n: int) -> bool:
+	"""
+	Verifica si un número es potencia de 2
+	"""
+	if n <= 0:
+		return false
+	return (n & (n - 1)) == 0
 
 func _spawn_water_particles_for_section(km: int, section_data: Dictionary):
 	"""
@@ -170,6 +202,11 @@ func _process(_delta):
 	if player:
 		current_km = int(player.position.z / 10.0)
 
+		# Detectar eventos especiales cuando cambia el kilómetro
+		if current_km != last_checked_km:
+			_check_special_events(current_km)
+			last_checked_km = current_km
+
 		# Cargar secciones adelante
 		for km in range(current_km, current_km + render_distance_km):
 			_load_river_section(km)
@@ -178,6 +215,30 @@ func _process(_delta):
 		for km in loaded_sections.keys():
 			if km < current_km - cleanup_distance_km:
 				_unload_river_section(km)
+
+func _check_special_events(km: int):
+	"""
+	Verifica y procesa eventos especiales para un kilómetro
+	"""
+	if not special_events:
+		return
+
+	var events = special_events.check_for_special_events(km)
+
+	for event in events:
+		print("[Main] Evento especial en km %d: %s" % [km, event["type"]])
+
+		# Generar carta para el evento
+		special_events.generate_event_letter(event)
+
+		# Mostrar notificación en HUD (si existe)
+		var hud = get_node_or_null("CanvasLayer/GameHUD")
+		if hud and hud.has_method("show_notification"):
+			var message = event["data"].get("message", "Evento especial")
+			hud.show_notification(message, 5.0)
+
+	# Verificar achievements en cada cambio de kilómetro
+	AchievementManager.check_all_achievements()
 
 func _on_river_section_generated(km: int, section: Dictionary):
 	"""
@@ -271,6 +332,27 @@ func _on_threat_level_changed(level: float):
 	if world_environment and world_environment.environment:
 		var adjustment = world_environment.environment.adjustment_brightness
 		world_environment.environment.adjustment_brightness = 1.0 - (level * 0.3)
+
+func _on_achievement_unlocked(achievement_id: String, achievement_data: Dictionary):
+	"""
+	Callback cuando se desbloquea un logro
+	"""
+	print("[Main] ¡Logro desbloqueado!: %s - %s" % [
+		achievement_data.get("name", "Desconocido"),
+		achievement_data.get("description", "")
+	])
+
+	# Mostrar notificación en HUD
+	var hud = get_node_or_null("CanvasLayer/GameHUD")
+	if hud and hud.has_method("show_notification"):
+		var message = "🏆 %s: %s" % [
+			achievement_data.get("name", "Logro"),
+			achievement_data.get("description", "")
+		]
+		hud.show_notification(message, 7.0)
+
+	# Reproducir sonido de achievement
+	AudioManager.play_ui_sound("button_click", 0.0, 5.0)  # Placeholder
 
 func _input(event):
 	# Debug: guardar juego con F5
