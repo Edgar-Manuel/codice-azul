@@ -16,6 +16,8 @@ var loaded_sections: Dictionary = {}  # {km: {bridges: [], houses: []}}
 # Precarga de escenas
 var blue_house_scene = preload("res://entities/Structures/BlueHouse.tscn")
 var bridge_scene = preload("res://entities/Structures/Bridge.tscn")
+var remy_scene = preload("res://entities/NPC/Remy.tscn")
+var mara_scene = preload("res://entities/NPC/Mara.tscn")
 
 func _ready():
 	print("[Main] Iniciando CODICE AZUL...")
@@ -66,7 +68,8 @@ func _load_river_section(km: int):
 
 	var section_data = {
 		"bridges": [],
-		"houses": []
+		"houses": [],
+		"npcs": []
 	}
 
 	# Instanciar puente
@@ -83,7 +86,30 @@ func _load_river_section(km: int):
 		add_child(house)
 		section_data["houses"].append(house)
 
+	# Instanciar NPCs según condiciones
+	_spawn_npcs_for_section(km, section, section_data)
+
 	loaded_sections[km] = section_data
+
+func _spawn_npcs_for_section(km: int, section: Dictionary, section_data: Dictionary):
+	"""
+	Spawns NPCs based on section conditions
+	"""
+	# Remy aparece en números primos
+	if RiverGenerator._is_prime(km):
+		var remy = remy_scene.instantiate()
+		remy.position = Vector3(5, 0, km * 10.0)
+		add_child(remy)
+		section_data["npcs"].append(remy)
+		print("[Main] Remy spawned en km %d (primo)" % km)
+
+	# Mara aparece si el jugador está en pausa larga en kilómetros especiales
+	if km % 100 == 0 and PlayerDataManager.get_idle_time() > 120.0:
+		var mara = mara_scene.instantiate()
+		mara.position = Vector3(-5, 0, km * 10.0)
+		add_child(mara)
+		section_data["npcs"].append(mara)
+		print("[Main] Mara spawned en km %d (pausa larga)" % km)
 
 func _unload_river_section(km: int):
 	"""
@@ -105,6 +131,12 @@ func _unload_river_section(km: int):
 	for house in section["houses"]:
 		if is_instance_valid(house):
 			house.queue_free()
+
+	# Liberar NPCs
+	if section.has("npcs"):
+		for npc in section["npcs"]:
+			if is_instance_valid(npc):
+				npc.queue_free()
 
 	loaded_sections.erase(km)
 
