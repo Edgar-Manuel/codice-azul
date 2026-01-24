@@ -1,0 +1,210 @@
+extends Node3D
+## Main - Escena principal del juego
+## Genera el río procedural y gestiona los sistemas
+
+@export var render_distance_km: int = 5  # Cuántos km adelante renderizar
+@export var cleanup_distance_km: int = 10  # Cuántos km atrás mantener
+
+var letter_system: LetterSystem
+var current_km: int = 0
+var loaded_sections: Dictionary = {}  # {km: {bridges: [], houses: []}}
+
+@onready var player: CharacterBody3D = $Player
+@onready var world_environment: WorldEnvironment = $WorldEnvironment
+@onready var directional_light: DirectionalLight3D = $DirectionalLight3D
+
+# Precarga de escenas
+var blue_house_scene = preload("res://entities/Structures/BlueHouse.tscn")
+var bridge_scene = preload("res://entities/Structures/Bridge.tscn")
+
+func _ready():
+	print("[Main] Iniciando CODICE AZUL...")
+
+	# Crear instancia del LetterSystem
+	letter_system = LetterSystem.new()
+	letter_system.name = "LetterSystem"
+	add_child(letter_system)
+
+	# Generar carta de bienvenida
+	if PlayerDataManager.days_since_first_launch == 0:
+		letter_system.create_welcome_letter()
+
+	# Generar secciones iniciales del río
+	_generate_initial_river()
+
+	# Conectar señales
+	_connect_signals()
+
+	print("[Main] Juego iniciado. Kilómetro actual: %d" % current_km)
+
+func _connect_signals():
+	"""
+	Conecta señales de los sistemas
+	"""
+	RiverGenerator.river_section_generated.connect(_on_river_section_generated)
+	RiverGenerator.biome_changed.connect(_on_biome_changed)
+	Protocol47.entity_deleted.connect(_on_entity_deleted)
+	Protocol47.threat_level_changed.connect(_on_threat_level_changed)
+
+func _generate_initial_river():
+	"""
+	Genera los primeros kilómetros del río
+	"""
+	for km in range(0, render_distance_km):
+		_load_river_section(km)
+
+func _load_river_section(km: int):
+	"""
+	Carga una sección del río (puentes y casas)
+	"""
+	if loaded_sections.has(km):
+		return  # Ya está cargada
+
+	print("[Main] Generando km %d..." % km)
+
+	var section = RiverGenerator.generate_river_section(km)
+
+	var section_data = {
+		"bridges": [],
+		"houses": []
+	}
+
+	# Instanciar puente
+	var bridge_data = section["bridge"]
+	var bridge = bridge_scene.instantiate()
+	bridge.initialize(bridge_data)
+	add_child(bridge)
+	section_data["bridges"].append(bridge)
+
+	# Instanciar casas azules
+	for house_data in section["blue_houses"]:
+		var house = blue_house_scene.instantiate()
+		house.initialize(house_data)
+		add_child(house)
+		section_data["houses"].append(house)
+
+	loaded_sections[km] = section_data
+
+func _unload_river_section(km: int):
+	"""
+	Descarga una sección del río para liberar memoria
+	"""
+	if not loaded_sections.has(km):
+		return
+
+	print("[Main] Descargando km %d..." % km)
+
+	var section = loaded_sections[km]
+
+	# Liberar puentes
+	for bridge in section["bridges"]:
+		if is_instance_valid(bridge):
+			bridge.queue_free()
+
+	# Liberar casas
+	for house in section["houses"]:
+		if is_instance_valid(house):
+			house.queue_free()
+
+	loaded_sections.erase(km)
+
+func _process(_delta):
+	# Actualizar kilómetro basado en posición del jugador
+	if player:
+		current_km = int(player.position.z / 10.0)
+
+		# Cargar secciones adelante
+		for km in range(current_km, current_km + render_distance_km):
+			_load_river_section(km)
+
+		# Descargar secciones atrás
+		for km in loaded_sections.keys():
+			if km < current_km - cleanup_distance_km:
+				_unload_river_section(km)
+
+func _on_river_section_generated(km: int, section: Dictionary):
+	"""
+	Callback cuando se genera una sección del río
+	"""
+	print("[Main] Sección generada: km %d, bioma: %s" % [km, section["biome"]["name"]])
+
+func _on_biome_changed(biome_name: String, km: int):
+	"""
+	Callback cuando cambia el bioma
+	"""
+	print("[Main] Nuevo bioma: %s (km %d)" % [biome_name, km])
+
+	# Cambiar iluminación según bioma
+	_update_lighting_for_biome(biome_name)
+
+func _update_lighting_for_biome(biome_name: String):
+	"""
+	Actualiza la iluminación según el bioma
+	"""
+	if not directional_light:
+		return
+
+	match biome_name:
+		"Delta de los Primeros Pasos":
+			directional_light.light_color = Color(1.0, 0.95, 0.9)
+			directional_light.light_energy = 1.0
+		"Cataratas del Silencio":
+			directional_light.light_color = Color(0.5, 0.5, 0.7)
+			directional_light.light_energy = 0.3
+		"Pantano de las Cartas Sin Enviar":
+			directional_light.light_color = Color(0.7, 0.9, 0.7)
+			directional_light.light_energy = 0.6
+		"Isla del Debug":
+			directional_light.light_color = Color(0.0, 1.0, 1.0)
+			directional_light.light_energy = 1.5
+		"Presa Protocolo 47":
+			directional_light.light_color = Color(0.8, 0.8, 0.8)
+			directional_light.light_energy = 0.5
+
+func _on_entity_deleted(entity_id: String, reason: String):
+	"""
+	Callback cuando Protocol47 borra una entidad
+	"""
+	print("[Main] Entidad borrada: %s - Razón: %s" % [entity_id, reason])
+
+	# Generar carta de Protocol47
+	letter_system.create_protocol47_letter(entity_id, reason)
+
+func _on_threat_level_changed(level: float):
+	"""
+	Callback cuando cambia el nivel de amenaza
+	"""
+	# Efecto visual: pantalla más oscura con mayor amenaza
+	if world_environment and world_environment.environment:
+		var adjustment = world_environment.environment.adjustment_brightness
+		world_environment.environment.adjustment_brightness = 1.0 - (level * 0.3)
+
+func _input(event):
+	# Debug: guardar juego con F5
+	if event.is_action_pressed("ui_accept"):  # Enter
+		print("[Main] Guardando juego...")
+		PlayerDataManager.save_game()
+
+	# Debug: mostrar logs de Protocol47 con F1
+	if event.is_action_pressed("ui_text_backspace"):  # Backspace
+		var logs = Protocol47.get_logs(5)
+		print("[Main] Últimos logs de Protocol47:")
+		for log in logs:
+			print("  " + log)
+
+	# Debug: generar carta manual con F2
+	if event is InputEventKey and event.pressed and event.keycode == KEY_F2:
+		var action = {
+			"type": "generic",
+			"kilometer": current_km,
+			"timestamp": Time.get_unix_time_from_system()
+		}
+		var letter = letter_system.register_action(action)
+		print("[Main] Carta generada: %s" % letter["content"])
+
+func _notification(what):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		# Guardar antes de cerrar
+		print("[Main] Cerrando juego...")
+		PlayerDataManager.save_game()
+		get_tree().quit()
