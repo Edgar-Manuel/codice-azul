@@ -15,6 +15,7 @@ signal player_exited(house_id: String)
 @export var house_content: String = ""
 @export var importance: float = 0.5
 @export var kilometer: int = 0
+@export var discovery_time: int = 0  # Timestamp de descubrimiento
 
 var _player_inside: bool = false
 var _age: int = 0  # Días de sesión desde creación
@@ -87,6 +88,12 @@ func initialize(data: Dictionary):
 	house_content = data.get("contains", "Vacío")
 	importance = data.get("importance", 0.5)
 	kilometer = data.get("position", Vector3.ZERO).z / 10.0  # Conversión
+	discovery_time = Time.get_unix_time_from_system()  # Timestamp actual
+
+	# Verificar si es una casa exportada/importada
+	if ExportManager.is_house_exported(house_id):
+		is_golden_flag = true
+		is_printed_flag = true
 
 	# Posicionar en el mundo
 	position = data.get("position", Vector3.ZERO)
@@ -147,6 +154,15 @@ func make_golden():
 	is_printed_flag = true  # También es inmune
 	_setup_visuals()
 
+func set_golden_flag(value: bool):
+	"""
+	Establece el flag de golden (usado por ExportManager)
+	"""
+	is_golden_flag = value
+	is_printed_flag = value  # Golden houses son inmunes
+	_setup_visuals()
+	print("[BlueHouse] Casa %s marcada como golden: %s" % [house_id, value])
+
 func is_printed() -> bool:
 	"""
 	Retorna si la casa está impresa
@@ -203,8 +219,14 @@ func get_export_data() -> Dictionary:
 			"g": house_color.g,
 			"b": house_color.b
 		},
+		"position": {
+			"x": position.x,
+			"y": position.y,
+			"z": position.z
+		},
 		"content": house_content,
 		"kilometer": kilometer,
 		"importance": importance,
+		"discovery_time": discovery_time,
 		"export_timestamp": Time.get_unix_time_from_system()
 	}

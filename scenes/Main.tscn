@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://ma1n5cene47"]
+[gd_scene load_steps=12 format=3 uid="uid://ma1n5cene47"]
 
 [ext_resource type="Script" path="res://scenes/Main.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://play3r47" path="res://entities/Player/Player.tscn" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://t3rm1nal47" path="res://ui/TerminalWindow.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://l3tt3ru147" path="res://ui/LetterUI.tscn" id="5"]
 [ext_resource type="PackedScene" uid="uid://v1gn3tt3overlay" path="res://ui/VignetteOverlay.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://exp0rtd1alog" path="res://ui/ExportDialog.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://1mp0rtd1alog" path="res://ui/ImportDialog.tscn" id="8"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -73,3 +75,7 @@ material = SubResource("StandardMaterial3D_river")
 [node name="TerminalWindow" parent="CanvasLayer" instance=ExtResource("4")]
 
 [node name="LetterUI" parent="CanvasLayer" groups=["letter_ui"] instance=ExtResource("5")]
+
+[node name="ExportDialog" parent="CanvasLayer" instance=ExtResource("7")]
+
+[node name="ImportDialog" parent="CanvasLayer" instance=ExtResource("8")]
