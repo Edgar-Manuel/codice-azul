@@ -1,0 +1,37 @@
+CODICE AZUL - Audio Credits
+===========================
+
+MUSIC:
+------
+All music by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Tracks used:
+- "Deliberate Thought" - Delta de los Primeros Pasos
+- "Meditation Impromptu 02" - Cataratas del Silencio
+- "Ossuary 1 - A Beautiful Eulogy" - Pantano de las Cartas Sin Enviar
+- "Cipher" - Isla del Debug
+- "Killers" - Presa Protocolo 47
+
+SOUND EFFECTS:
+--------------
+CC0 (Public Domain) sounds from:
+- Freesound.org (various contributors)
+  * Door sounds by amholma
+  * UI clicks by Breviceps
+
+- OpenGameArt.org (various contributors)
+  * Footsteps pack by Fantozzi
+  * UI sound effects pack
+
+For detailed individual credits, see:
+https://freesound.org/ and https://opengameart.org/
+
+All CC0 sounds are in the Public Domain and require no attribution,
+but we thank the creators for their generous contributions!
+
+PLACEHOLDER SOUNDS:
+-------------------
+Some sounds may be silent placeholders generated with ffmpeg.
+These should be replaced with real audio assets before final release.

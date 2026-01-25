@@ -150,14 +150,26 @@ func play_music(biome_name: String, fade_in: bool = true):
 		print("[AudioManager] No hay música para bioma: %s" % biome_name)
 		return
 
-	# Por ahora, usamos placeholder
-	# En producción, cargaríamos el archivo real
-	print("[AudioManager] Reproduciendo música: %s (placeholder)" % biome_name)
+	# Verificar si el archivo existe
+	if not FileAccess.file_exists(track_path):
+		print("[AudioManager] Archivo de música no encontrado: %s (placeholder activo)" % track_path)
+		current_music_track = biome_name
+		emit_signal("music_changed", biome_name)
+		return
+
+	# Cargar el archivo de audio
+	var audio_stream = load(track_path)
+	if not audio_stream:
+		print("[AudioManager] Error al cargar música: %s" % track_path)
+		return
+
+	print("[AudioManager] Reproduciendo música: %s" % biome_name)
 
 	if fade_in and music_player.playing:
 		_fade_to_track(track_path, biome_name)
 	else:
-		# TODO: Cargar y reproducir track real
+		music_player.stream = audio_stream
+		music_player.play()
 		current_music_track = biome_name
 		emit_signal("music_changed", biome_name)
 
@@ -174,9 +186,19 @@ func _fade_to_track(track_path: String, track_name: String):
 	var tween = create_tween()
 	tween.tween_property(music_player, "volume_db", -80, music_transition_duration)
 	tween.finished.connect(func():
-		# TODO: Cambiar track y fade in
+		# Cargar nuevo track
+		if FileAccess.file_exists(track_path):
+			var audio_stream = load(track_path)
+			if audio_stream:
+				music_player.stream = audio_stream
+				music_player.play()
+
+				# Fade in nuevo track
+				music_player.volume_db = -80
+				var fade_in_tween = create_tween()
+				fade_in_tween.tween_property(music_player, "volume_db", linear_to_db(music_volume), music_transition_duration)
+
 		current_music_track = track_name
-		music_player.volume_db = linear_to_db(music_volume)
 		is_transitioning = false
 		emit_signal("music_changed", track_name)
 	)
@@ -202,18 +224,27 @@ func play_sfx(sfx_name: String, pitch_variation: float = 0.0, volume_db: float =
 	"""
 	var sfx_path = sfx_library.get(sfx_name, "")
 	if sfx_path.is_empty():
-		print("[AudioManager] SFX no encontrado: %s (placeholder)" % sfx_name)
+		print("[AudioManager] SFX no encontrado en biblioteca: %s" % sfx_name)
+		return
+
+	# Verificar si el archivo existe
+	if not FileAccess.file_exists(sfx_path):
+		# No hacer print cada vez, solo la primera vez sería ideal
+		# Para no spam el console en producción
 		return
 
 	# Buscar player disponible en el pool
 	var player = _get_available_player(sfx_pool)
 	if player:
-		# TODO: Cargar audio real
-		# player.stream = load(sfx_path)
-		player.volume_db = volume_db
-		player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
-		# player.play()
-		print("[AudioManager] SFX: %s (placeholder)" % sfx_name)
+		# Cargar y reproducir audio real
+		var audio_stream = load(sfx_path)
+		if audio_stream:
+			player.stream = audio_stream
+			player.volume_db = volume_db
+			player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+			player.play()
+		else:
+			print("[AudioManager] Error al cargar SFX: %s" % sfx_path)
 
 func play_ui_sound(sfx_name: String):
 	"""
