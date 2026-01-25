@@ -113,6 +113,9 @@ func open_house():
 	# Sonido de puerta abriéndose
 	AudioManager.play_sfx("door_open")
 
+	# Visual feedback: pulse animation
+	_play_discovery_animation()
+
 	emit_signal("house_opened", house_id)
 
 	# Generar carta sobre abrir la puerta
@@ -186,6 +189,90 @@ func increment_age():
 	Incrementa la edad de la casa (llamado al inicio de cada sesión)
 	"""
 	_age += 1
+
+func _play_discovery_animation():
+	"""
+	Reproduce una animación de descubrimiento con efecto de pulse
+	"""
+	# Obtener el MeshInstance3D (asumir que es el primer hijo)
+	var mesh_instance = null
+	for child in get_children():
+		if child is MeshInstance3D:
+			mesh_instance = child
+			break
+
+	if not mesh_instance:
+		return
+
+	# Guardar escala original
+	var original_scale = mesh_instance.scale
+
+	# Crear tween para pulse animation
+	var tween = create_tween().set_parallel(false)
+	tween.tween_property(mesh_instance, "scale", original_scale * 1.15, 0.15).set_ease(Tween.EASE_OUT)
+	tween.tween_property(mesh_instance, "scale", original_scale * 0.95, 0.1).set_ease(Tween.EASE_IN)
+	tween.tween_property(mesh_instance, "scale", original_scale, 0.1).set_ease(Tween.EASE_OUT)
+
+	# Spawn particle effect simple
+	_spawn_discovery_particles()
+
+func _spawn_discovery_particles():
+	"""
+	Crea partículas simples para celebrar el descubrimiento
+	"""
+	# Crear GPUParticles3D simple
+	var particles = GPUParticles3D.new()
+	particles.emitting = true
+	particles.one_shot = true
+	particles.amount = 20
+	particles.lifetime = 0.8
+	particles.explosiveness = 0.8
+
+	# Material de partículas (esferas azules pequeñas)
+	var particle_material = StandardMaterial3D.new()
+	if is_golden_flag:
+		particle_material.albedo_color = Color(1, 0.9, 0.5)  # Dorado
+		particle_material.emission_enabled = true
+		particle_material.emission = Color(1, 0.9, 0.5)
+		particle_material.emission_energy_multiplier = 2.0
+	else:
+		particle_material.albedo_color = house_color
+		particle_material.emission_enabled = true
+		particle_material.emission = house_color
+		particle_material.emission_energy_multiplier = 1.5
+
+	particle_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	# Mesh de partícula (esfera pequeña)
+	var sphere_mesh = SphereMesh.new()
+	sphere_mesh.radial_segments = 8
+	sphere_mesh.rings = 4
+	sphere_mesh.radius = 0.1
+	sphere_mesh.height = 0.2
+	sphere_mesh.material = particle_material
+
+	# Process material para movimiento
+	var process_mat = ParticleProcessMaterial.new()
+	process_mat.direction = Vector3(0, 1, 0)
+	process_mat.spread = 180.0
+	process_mat.initial_velocity_min = 1.0
+	process_mat.initial_velocity_max = 3.0
+	process_mat.gravity = Vector3(0, -9.8, 0)
+	process_mat.scale_min = 0.5
+	process_mat.scale_max = 1.5
+
+	particles.process_material = process_mat
+	particles.draw_pass_1 = sphere_mesh
+
+	# Posicionar en el centro de la casa
+	particles.position = Vector3(0, 2, 0)
+
+	add_child(particles)
+
+	# Autodestruir después de 2 segundos
+	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(particles):
+		particles.queue_free()
 
 func _on_body_entered(body):
 	"""
