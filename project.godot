@@ -25,6 +25,7 @@ Protocol47="*res://_autoload/Protocol47.gd"
 AudioManager="*res://_autoload/AudioManager.tscn"
 AchievementManager="*res://_autoload/AchievementManager.gd"
 ExportManager="*res://_autoload/ExportManager.gd"
+Theme="*res://core/Theme.gd"
 
 [display]
 

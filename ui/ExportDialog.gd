@@ -5,6 +5,8 @@ signal export_confirmed(house: Node3D)
 signal export_cancelled
 
 var current_house: Node3D = null
+var loading_timer: Timer = null
+var loading_dots: int = 0
 
 @onready var background: ColorRect = $Background
 @onready var dialog_panel: PanelContainer = $DialogPanel
@@ -59,6 +61,14 @@ func show_for_house(house: Node3D):
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+	# Fade in animation
+	modulate = Color(1, 1, 1, 0)
+	dialog_panel.scale = Vector2(0.9, 0.9)
+
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(self, "modulate:a", 1.0, 0.2).set_ease(Tween.EASE_OUT)
+	tween.tween_property(dialog_panel, "scale", Vector2(1.0, 1.0), 0.2).set_ease(Tween.EASE_OUT)
+
 func _format_timestamp(timestamp: int) -> String:
 	"""
 	Formatea timestamp a string legible
@@ -83,8 +93,14 @@ func _on_confirm_pressed():
 	confirm_button.disabled = true
 	cancel_button.disabled = true
 
-	status_label.text = "Imprimiendo casa..."
+	# Visual feedback para disabled state
+	confirm_button.modulate = Color(0.5, 0.5, 0.5)
+	cancel_button.modulate = Color(0.5, 0.5, 0.5)
+
+	# Mostrar indicador de loading
+	status_label.text = "Imprimiendo casa"
 	status_label.add_theme_color_override("font_color", Color(0.5, 0.7, 1))
+	_start_loading_animation()
 
 	# Reproducir sonido
 	AudioManager.play_ui_sound("button_click")
@@ -99,14 +115,25 @@ func _on_confirm_pressed():
 		# Error inmediato
 		_on_export_failed(current_house.house_id, result.get("error", "Error desconocido"))
 
+func hide_dialog():
+	"""
+	Oculta el diálogo con animación
+	"""
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(self, "modulate:a", 0.0, 0.15).set_ease(Tween.EASE_IN)
+	tween.tween_property(dialog_panel, "scale", Vector2(0.9, 0.9), 0.15).set_ease(Tween.EASE_IN)
+
+	await tween.finished
+	hide()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 func _on_cancel_pressed():
 	"""
 	Usuario canceló la exportación
 	"""
 	AudioManager.play_ui_sound("button_click")
 	emit_signal("export_cancelled")
-	hide()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	await hide_dialog()
 
 func _on_background_input(event: InputEvent):
 	"""
@@ -122,6 +149,13 @@ func _on_export_completed(house_id: String, file_path: String):
 	if not current_house or current_house.house_id != house_id:
 		return
 
+	# Detener loading animation
+	_stop_loading_animation()
+
+	# Restaurar visual de botones
+	confirm_button.modulate = Color(1, 1, 1)
+	cancel_button.modulate = Color(1, 1, 1)
+
 	status_label.text = "✓ Casa impresa exitosamente!"
 	status_label.add_theme_color_override("font_color", Color(0.5, 1, 0.5))
 
@@ -136,8 +170,7 @@ func _on_export_completed(house_id: String, file_path: String):
 
 	# Cerrar después de 2 segundos
 	await get_tree().create_timer(2.0).timeout
-	hide()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	await hide_dialog()
 
 func _on_export_failed(house_id: String, error: String):
 	"""
@@ -152,6 +185,43 @@ func _on_export_failed(house_id: String, error: String):
 
 	# Reproducir sonido de error
 	AudioManager.play_sfx("glitch", 0.2)
+
+	# Detener loading animation
+	_stop_loading_animation()
+
+	# Restaurar visual de botones
+	confirm_button.modulate = Color(1, 1, 1)
+	cancel_button.modulate = Color(1, 1, 1)
+
+func _start_loading_animation():
+	"""
+	Inicia la animación de loading con puntos
+	"""
+	loading_dots = 0
+
+	if not loading_timer:
+		loading_timer = Timer.new()
+		loading_timer.wait_time = 0.5
+		loading_timer.one_shot = false
+		loading_timer.timeout.connect(_update_loading_dots)
+		add_child(loading_timer)
+
+	loading_timer.start()
+
+func _stop_loading_animation():
+	"""
+	Detiene la animación de loading
+	"""
+	if loading_timer and loading_timer.is_inside_tree():
+		loading_timer.stop()
+
+func _update_loading_dots():
+	"""
+	Actualiza los puntos de la animación de loading
+	"""
+	loading_dots = (loading_dots + 1) % 4
+	var dots_text = ".".repeat(loading_dots)
+	status_label.text = "Imprimiendo casa" + dots_text
 
 func _input(event):
 	"""

@@ -20,6 +20,9 @@ signal back_requested
 @onready var back_button: Button = $Panel/VBoxContainer/ButtonsContainer/BackButton
 @onready var reset_button: Button = $Panel/VBoxContainer/ButtonsContainer/ResetButton
 
+# Confirm dialog (cargar dinámicamente)
+var confirm_dialog: Control = null
+
 # Configuración por defecto
 const DEFAULT_SETTINGS = {
 	"master_volume": 0.8,
@@ -151,8 +154,10 @@ func _apply_accessibility_settings():
 	var text_size = current_settings.get("text_size", 1.0)
 	text_size_label.text = "%d%%" % (text_size * 100)
 
-	# High contrast (esto se aplicaría a los shaders/temas, por ahora solo guardamos)
-	# En una implementación completa, esto cambiaría los colores del UI
+	# High contrast - Aplicar a través del Theme system
+	var high_contrast = current_settings.get("high_contrast", false)
+	if Theme:
+		Theme.set_high_contrast(high_contrast)
 
 func _on_master_volume_changed(value: float):
 	"""
@@ -236,7 +241,26 @@ func _on_reset_pressed():
 	"""
 	AudioManager.play_ui_sound("button_click")
 
-	# Confirmar con el usuario
+	# Cargar ConfirmDialog si no existe
+	if not confirm_dialog:
+		var confirm_scene = load("res://ui/ConfirmDialog.tscn")
+		if confirm_scene:
+			confirm_dialog = confirm_scene.instantiate()
+			confirm_dialog.confirmed.connect(_on_reset_confirmed)
+			add_child(confirm_dialog)
+
+	if confirm_dialog:
+		confirm_dialog.show_dialog(
+			"¿Restaurar valores por defecto?",
+			"Se perderán todos los ajustes actuales.\nEsta acción no se puede deshacer.",
+			"Restaurar",
+			"Cancelar"
+		)
+
+func _on_reset_confirmed():
+	"""
+	Usuario confirmó el reset de configuración
+	"""
 	current_settings = DEFAULT_SETTINGS.duplicate()
 	_load_settings()
 	_save_settings()
