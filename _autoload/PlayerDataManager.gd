@@ -21,6 +21,10 @@ var playtime_seconds: float = 0.0
 var days_since_first_launch: int = 0
 var protocol47_affinity: float = 0.0  # 0.0 = pacífico, 1.0 = agresivo
 
+# Performance: cache del seed actual
+var _cached_seed: String = ""
+var _cached_seed_km: int = -1
+
 # River state
 var bridges_crossed: int = 0
 var houses_unlocked: int = 0
@@ -67,8 +71,15 @@ func get_today_seed() -> String:
 func get_current_seed() -> String:
 	"""
 	Semilla para generación procedural actual
+	Usa cache para evitar recalcular SHA256 en cada llamada
 	"""
-	return (player_seed + str(current_km)).sha256_text()
+	if _cached_seed_km == current_km and not _cached_seed.is_empty():
+		return _cached_seed
+
+	# Recalcular y cachear
+	_cached_seed = (player_seed + str(current_km)).sha256_text()
+	_cached_seed_km = current_km
+	return _cached_seed
 
 func should_generate_content() -> bool:
 	"""
