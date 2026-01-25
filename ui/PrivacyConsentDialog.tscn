@@ -1,0 +1,166 @@
+[gd_scene load_steps=3 format=3 uid="uid://pr1vacyc0nsent"]
+
+[ext_resource type="Script" path="res://ui/PrivacyConsentDialog.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.05, 0.05, 0.1, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.5, 0.7, 1.0, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="PrivacyConsentDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.85)
+
+[node name="DialogPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -350.0
+offset_right = 400.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DialogPanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.7, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "Consentimiento de Exportación"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="DialogPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 450)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ContentLabel" type="RichTextLabel" parent="DialogPanel/VBoxContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "[center][b]CODICE AZUL - Política de Privacidad y Exportación[/b][/center]
+
+[b]¿Qué datos se exportan?[/b]
+
+Cuando imprimes una Casa Azul, el archivo generado contiene:
+
+• [color=cyan]Hash parcial del jugador[/color] (primeros 16 caracteres SHA256)
+• [color=cyan]Coordenadas procedurales[/color] de la casa (posición, kilómetro)
+• [color=cyan]Color generado proceduralmente[/color] (RGB)
+• [color=cyan]Timestamp de descubrimiento[/color]
+• [color=cyan]Versión del juego[/color]
+
+[b]¿Qué NO se exporta?[/b]
+
+[color=lime]✓[/color] NO se guarda tu nombre real
+[color=lime]✓[/color] NO se guarda tu dirección IP
+[color=lime]✓[/color] NO se guarda tu email
+[color=lime]✓[/color] NO se guarda información del sistema
+[color=lime]✓[/color] NO se guardan textos de cartas personales
+
+[b]El archivo es anónimo[/b]
+
+El hash parcial es irreversible. Nadie puede identificarte a partir del archivo exportado. Otros jugadores pueden importar tu casa sin conocer tu identidad.
+
+[b]¿Dónde se guardan los archivos?[/b]
+
+Los archivos se guardan en:
+[color=yellow]user://exported_houses/[/color]
+
+En sistemas UNIX/Linux: [color=gray]~/.local/share/godot/app_userdata/CODICE AZUL/exported_houses/[/color]
+En Windows: [color=gray]%APPDATA%\\Godot\\app_userdata\\CODICE AZUL\\exported_houses\\[/color]
+
+[b]Compartir archivos[/b]
+
+Puedes compartir tus archivos exportados con otros jugadores. Al importarlos:
+• La casa aparece como \"Casa Dorada\"
+• No revela información personal tuya
+• Es inmune al Protocol47
+• El archivo es texto plano (no ejecutable)
+
+[b]Derechos del jugador[/b]
+
+• Puedes [color=cyan]exportar[/color] todas las casas que quieras
+• Puedes [color=cyan]borrar[/color] archivos exportados en cualquier momento
+• Puedes [color=cyan]revocar[/color] el consentimiento (contactando al desarrollador)
+• Nunca se envían datos a servidores externos
+
+[b]Consentimiento[/b]
+
+Al presionar \"Acepto\", confirmas que:
+1. Has leído y entendido esta política
+2. Consientes la exportación de datos anónimos
+3. Entiendes que los archivos son compartibles
+
+Este consentimiento es solo para la funcionalidad de exportación.
+Puedes jugar CODICE AZUL sin exportar casas.
+
+[center][i]\"No todo puede salvarse. Pero lo que salves es tuyo.\"[/i]
+— Protocol47[/center]"
+fit_content = true
+
+[node name="HSeparator2" type="HSeparator" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="CheckboxContainer" type="HBoxContainer" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="ConsentCheckbox" type="CheckBox" parent="DialogPanel/VBoxContainer/CheckboxContainer"]
+layout_mode = 2
+text = "He leído y acepto la política de privacidad"
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="DeclineButton" type="Button" parent="DialogPanel/VBoxContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(150, 45)
+layout_mode = 2
+text = "No acepto"
+
+[node name="AcceptButton" type="Button" parent="DialogPanel/VBoxContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(150, 45)
+layout_mode = 2
+disabled = true
+theme_override_colors/font_color = Color(0.5, 1, 0.5, 1)
+theme_override_colors/font_hover_color = Color(0.7, 1, 0.7, 1)
+theme_override_colors/font_disabled_color = Color(0.4, 0.4, 0.4, 1)
+text = "Acepto"
