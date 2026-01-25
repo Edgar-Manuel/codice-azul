@@ -7,6 +7,7 @@ signal consent_declined
 var consent_given: bool = false
 
 @onready var background: ColorRect = $Background
+@onready var dialog_panel: PanelContainer = $DialogPanel
 @onready var consent_checkbox: CheckBox = $DialogPanel/VBoxContainer/CheckboxContainer/ConsentCheckbox
 @onready var accept_button: Button = $DialogPanel/VBoxContainer/ButtonsContainer/AcceptButton
 @onready var decline_button: Button = $DialogPanel/VBoxContainer/ButtonsContainer/DeclineButton
@@ -38,6 +39,14 @@ func show_dialog():
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+	# Fade in animation
+	modulate = Color(1, 1, 1, 0)
+	dialog_panel.scale = Vector2(0.9, 0.9)
+
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(self, "modulate:a", 1.0, 0.2).set_ease(Tween.EASE_OUT)
+	tween.tween_property(dialog_panel, "scale", Vector2(1.0, 1.0), 0.2).set_ease(Tween.EASE_OUT)
+
 func _on_checkbox_toggled(button_pressed: bool):
 	"""
 	Habilita/deshabilita el botón de aceptar
@@ -45,6 +54,18 @@ func _on_checkbox_toggled(button_pressed: bool):
 	accept_button.disabled = not button_pressed
 	if button_pressed:
 		AudioManager.play_ui_sound("button_click")
+
+func hide_dialog():
+	"""
+	Oculta el diálogo con animación
+	"""
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(self, "modulate:a", 0.0, 0.15).set_ease(Tween.EASE_IN)
+	tween.tween_property(dialog_panel, "scale", Vector2(0.9, 0.9), 0.15).set_ease(Tween.EASE_IN)
+
+	await tween.finished
+	hide()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _on_accept_pressed():
 	"""
@@ -57,8 +78,7 @@ func _on_accept_pressed():
 	AudioManager.play_ui_sound("button_click", 0.0, 3.0)
 
 	emit_signal("consent_accepted")
-	hide()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	await hide_dialog()
 
 func _on_decline_pressed():
 	"""
@@ -68,8 +88,7 @@ func _on_decline_pressed():
 	AudioManager.play_ui_sound("button_click")
 
 	emit_signal("consent_declined")
-	hide()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	await hide_dialog()
 
 func _on_background_input(event: InputEvent):
 	"""
