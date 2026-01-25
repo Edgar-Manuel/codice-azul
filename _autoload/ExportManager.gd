@@ -46,8 +46,9 @@ func export_house_to_file(house: Node3D) -> Dictionary:
 
 	# Validar tamaño
 	if qr_data.length() > MAX_EXPORT_SIZE_KB * 1024:
-		emit_signal("export_failed", house_id, "Datos demasiado grandes")
-		return {"success": false, "error": "Datos exceden límite de %d KB" % MAX_EXPORT_SIZE_KB}
+		var error_msg = "Datos exceden límite de %d KB\n\n→ Esta casa tiene datos muy complejos para exportar\n→ Esto es muy raro y puede indicar un bug\n→ Por favor reporta este problema" % MAX_EXPORT_SIZE_KB
+		emit_signal("export_failed", house_id, error_msg)
+		return {"success": false, "error": error_msg}
 
 	# Generar archivo formateado
 	var file_path = EXPORT_DIR + "casa_%s.txt" % house_id
@@ -86,7 +87,7 @@ func export_house_to_file(house: Node3D) -> Dictionary:
 			"house_data": house_data
 		}
 	else:
-		var error = "No se pudo crear archivo"
+		var error = "No se pudo crear archivo\n\n→ Verifica que tengas permisos de escritura\n→ Comprueba que haya espacio en disco\n→ El directorio user://exported_houses/ debe ser accesible"
 		emit_signal("export_failed", house_id, error)
 		return {"success": false, "error": error}
 
@@ -266,14 +267,16 @@ func import_house_from_qr(qr_data: String) -> Dictionary:
 	# Decodificar Base64
 	var compressed = Marshalls.base64_to_raw(clean_qr)
 	if compressed.is_empty():
-		emit_signal("import_failed", "Código QR inválido (no es Base64)")
-		return {"success": false, "error": "Código QR inválido"}
+		var error_msg = "Código QR inválido\n\n→ Asegúrate de copiar el código completo entre los markers\n→ Debe empezar con 'H4sI' (GZIP signature)\n→ Verifica que no haya caracteres extra o rotos"
+		emit_signal("import_failed", error_msg)
+		return {"success": false, "error": error_msg}
 
 	# Descomprimir
 	var decompressed = compressed.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
 	if decompressed.is_empty():
-		emit_signal("import_failed", "Error al descomprimir datos")
-		return {"success": false, "error": "Datos corruptos"}
+		var error_msg = "Error al descomprimir datos\n\n→ El código QR puede estar incompleto o dañado\n→ Intenta copiar de nuevo desde el archivo .txt original\n→ Si el problema persiste, el archivo fuente puede estar corrupto"
+		emit_signal("import_failed", error_msg)
+		return {"success": false, "error": error_msg}
 
 	# Parse JSON
 	var json_string = decompressed.get_string_from_utf8()
@@ -281,15 +284,17 @@ func import_house_from_qr(qr_data: String) -> Dictionary:
 	var parse_result = json.parse(json_string)
 
 	if parse_result != OK:
-		emit_signal("import_failed", "JSON inválido")
-		return {"success": false, "error": "Formato de datos inválido"}
+		var error_msg = "Formato de datos inválido\n\n→ Los datos no están en formato JSON válido\n→ Puede que el código QR se haya modificado manualmente\n→ Usa solo códigos QR generados por CODICE AZUL"
+		emit_signal("import_failed", error_msg)
+		return {"success": false, "error": error_msg}
 
 	var house_data = json.data
 
 	# Validar datos
 	if not house_data.has("house_id") or not house_data.has("kilometer"):
-		emit_signal("import_failed", "Datos incompletos")
-		return {"success": false, "error": "Casa incompleta"}
+		var error_msg = "Casa incompleta\n\n→ Faltan datos esenciales (house_id o kilometer)\n→ El código puede ser de una versión antigua del juego\n→ Pide al remitente que exporte la casa de nuevo"
+		emit_signal("import_failed", error_msg)
+		return {"success": false, "error": error_msg}
 
 	# Registrar casa importada
 	var house_id = house_data["house_id"]

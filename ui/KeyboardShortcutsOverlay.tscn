@@ -1,0 +1,143 @@
+[gd_scene load_steps=3 format=3 uid="uid://k3yb0ardsh0rtcuts"]
+
+[ext_resource type="Script" path="res://ui/KeyboardShortcutsOverlay.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.05, 0.05, 0.1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7, 0.85, 1, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="KeyboardShortcutsOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -300.0
+offset_right = 400.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "⌨️ ATAJOS DE TECLADO"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="ShortcutsContainer" type="VBoxContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="SectionMovement" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+text = "MOVIMIENTO"
+
+[node name="WASD" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  WASD / Flechas ━━ Moverse"
+
+[node name="Mouse" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  Mouse ━━━━━━━━━ Mirar alrededor"
+
+[node name="ESC" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  ESC ━━━━━━━━━━━ Liberar/capturar cursor"
+
+[node name="HSeparator1" type="HSeparator" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+
+[node name="SectionInteraction" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+text = "INTERACCIÓN"
+
+[node name="E" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  E ━━━━━━━━━━━━━ Recibir carta de Mara (cerca)"
+
+[node name="Space" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  SPACE ━━━━━━━━━ Saltar animación de carta"
+
+[node name="P" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  P ━━━━━━━━━━━━━ Exportar casa cercana"
+
+[node name="I" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  I ━━━━━━━━━━━━━ Importar casa (QR code)"
+
+[node name="HSeparator2" type="HSeparator" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+
+[node name="SectionUI" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
+theme_override_font_sizes/font_size = 18
+text = "INTERFAZ"
+
+[node name="T" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  T / F1 ━━━━━━━━━ Toggle Terminal"
+
+[node name="F12" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  F12 ━━━━━━━━━━━ Esta ayuda (toggle)"
+
+[node name="FooterLabel" type="Label" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.7, 0.8, 0.8)
+theme_override_font_sizes/font_size = 14
+text = "Presiona F12 para cerrar • Usa tooltips para más info"
+horizontal_alignment = 1

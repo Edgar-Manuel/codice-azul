@@ -17,11 +17,14 @@ signal back_requested
 @onready var text_size_label: Label = $Panel/VBoxContainer/AccessibilitySection/TextSizeContainer/ValueLabel
 @onready var high_contrast_checkbox: CheckBox = $Panel/VBoxContainer/AccessibilitySection/HighContrastContainer/HighContrastCheckbox
 
+@onready var tutorial_button: Button = $Panel/VBoxContainer/ButtonsContainer/TutorialButton
 @onready var back_button: Button = $Panel/VBoxContainer/ButtonsContainer/BackButton
 @onready var reset_button: Button = $Panel/VBoxContainer/ButtonsContainer/ResetButton
 
 # Confirm dialog (cargar dinámicamente)
 var confirm_dialog: Control = null
+# Tutorial overlay (cargar dinámicamente)
+var tutorial_overlay: Control = null
 
 # Configuración por defecto
 const DEFAULT_SETTINGS = {
@@ -50,8 +53,12 @@ func _ready():
 	text_size_slider.value_changed.connect(_on_text_size_changed)
 	high_contrast_checkbox.toggled.connect(_on_high_contrast_toggled)
 
+	tutorial_button.pressed.connect(_on_tutorial_pressed)
 	back_button.pressed.connect(_on_back_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
+
+	# Configurar tooltips
+	_setup_tooltips()
 
 	# Cargar configuración guardada
 	_load_settings()
@@ -266,6 +273,53 @@ func _on_reset_confirmed():
 	_save_settings()
 
 	print("[SettingsMenu] Configuración reseteada a valores por defecto")
+
+func _on_tutorial_pressed():
+	"""
+	Muestra el tutorial del juego
+	"""
+	AudioManager.play_ui_sound("button_click")
+
+	# Cargar tutorial overlay si no está cargado
+	if not tutorial_overlay:
+		var tutorial_scene = load("res://ui/TutorialOverlay.tscn")
+		if tutorial_scene:
+			tutorial_overlay = tutorial_scene.instantiate()
+			tutorial_overlay.tutorial_completed.connect(_on_tutorial_finished)
+			tutorial_overlay.tutorial_skipped.connect(_on_tutorial_finished)
+			add_child(tutorial_overlay)
+
+	if tutorial_overlay:
+		tutorial_overlay.show_tutorial()
+		hide_menu()
+
+func _on_tutorial_finished():
+	"""
+	Callback cuando el tutorial termina desde settings
+	"""
+	show_menu()
+
+func _setup_tooltips():
+	"""
+	Configura tooltips para todos los elementos UI
+	"""
+	# Audio tooltips
+	master_volume_slider.tooltip_text = "Controla el volumen general del juego (afecta música y efectos)"
+	music_volume_slider.tooltip_text = "Controla el volumen de la música de fondo por bioma"
+	sfx_volume_slider.tooltip_text = "Controla el volumen de efectos de sonido (pasos, puertas, UI)"
+
+	# Video tooltips
+	fullscreen_checkbox.tooltip_text = "Cambia entre modo ventana y pantalla completa"
+	vsync_checkbox.tooltip_text = "Sincroniza FPS con tu monitor (reduce screen tearing)"
+
+	# Accessibility tooltips
+	text_size_slider.tooltip_text = "Ajusta el tamaño global del texto (80% - 150%)"
+	high_contrast_checkbox.tooltip_text = "Activa colores de alto contraste para mejor accesibilidad (WCAG AAA)"
+
+	# Buttons tooltips
+	tutorial_button.tooltip_text = "Ver de nuevo el tutorial del juego con todos los controles y mecánicas"
+	back_button.tooltip_text = "Volver al menú principal (ESC)"
+	reset_button.tooltip_text = "Restaurar todos los ajustes a valores por defecto (requiere confirmación)"
 
 func _input(event):
 	"""

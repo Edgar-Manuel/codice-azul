@@ -67,6 +67,9 @@ func _ready():
 	# Focus en botón de jugar
 	play_button.grab_focus()
 
+	# Configurar tooltips
+	_setup_tooltips()
+
 	# Cargar estado de primer inicio para tutorial
 	_check_first_time_player()
 
@@ -251,6 +254,15 @@ func show_main_buttons():
 	$MenuContainer/TitleContainer.show()
 	$MenuContainer/LorePanel.show()
 	play_button.grab_focus()
+
+func _setup_tooltips():
+	"""
+	Configura tooltips para los botones del menú
+	"""
+	play_button.tooltip_text = "Iniciar el juego (ENTER)"
+	settings_button.tooltip_text = "Configurar audio, video y accesibilidad"
+	credits_button.tooltip_text = "Ver créditos del juego"
+	quit_button.tooltip_text = "Salir del juego (ESC desde menú principal)"
 
 func _input(event):
 	"""

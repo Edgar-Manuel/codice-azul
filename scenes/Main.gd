@@ -19,6 +19,9 @@ var nearby_house: Node3D = null  # Casa más cercana al jugador
 @onready var import_dialog: Control = $CanvasLayer/ImportDialog
 @onready var privacy_consent_dialog: Control = $CanvasLayer/PrivacyConsentDialog
 
+# Keyboard shortcuts overlay (cargado dinámicamente)
+var keyboard_shortcuts_overlay: Control = null
+
 # Precarga de escenas
 var blue_house_scene = preload("res://entities/Structures/BlueHouse.tscn")
 var bridge_scene = preload("res://entities/Structures/Bridge.tscn")
@@ -51,6 +54,9 @@ func _ready():
 	# Conectar señales
 	_connect_signals()
 
+	# Cargar keyboard shortcuts overlay
+	_setup_keyboard_shortcuts_overlay()
+
 	print("[Main] Juego iniciado. Kilómetro actual: %d" % current_km)
 
 func _connect_signals():
@@ -73,6 +79,19 @@ func _connect_signals():
 	if privacy_consent_dialog:
 		privacy_consent_dialog.consent_accepted.connect(_on_privacy_consent_accepted)
 		privacy_consent_dialog.consent_declined.connect(_on_privacy_consent_declined)
+
+func _setup_keyboard_shortcuts_overlay():
+	"""
+	Configura el keyboard shortcuts overlay (F12)
+	"""
+	var overlay_scene = load("res://ui/KeyboardShortcutsOverlay.tscn")
+	if overlay_scene:
+		keyboard_shortcuts_overlay = overlay_scene.instantiate()
+		# Agregar al CanvasLayer existente
+		var canvas_layer = get_node_or_null("CanvasLayer")
+		if canvas_layer:
+			canvas_layer.add_child(keyboard_shortcuts_overlay)
+			print("[Main] Keyboard shortcuts overlay cargado (F12)")
 
 func _generate_initial_river():
 	"""
