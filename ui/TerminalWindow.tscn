@@ -1,0 +1,132 @@
+[gd_scene load_steps=5 format=3 uid="uid://t3rm1nal47"]
+
+[ext_resource type="Script" path="res://ui/TerminalWindow.gd" id="1"]
+
+[sub_resource type="Shader" id="Shader_glitch"]
+code = "shader_type canvas_item;
+
+// Digital glitch effect for Protocol47 terminal
+// Creates horizontal line shifts, color separation, and digital artifacts
+
+uniform float glitch_intensity : hint_range(0.0, 1.0) = 0.0;
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+
+// Simple random function
+float random(vec2 co) {
+    return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void fragment() {
+	vec2 uv = UV;
+
+	// Glitch horizontal lines
+	float glitch_line = random(vec2(floor(uv.y * 100.0), floor(TIME * 10.0)));
+
+	if (glitch_line > 1.0 - glitch_intensity * 0.3) {
+		// Horizontal shift
+		float shift = (random(vec2(TIME, uv.y)) - 0.5) * glitch_intensity * 0.1;
+		uv.x += shift;
+	}
+
+	// Chromatic aberration (RGB separation)
+	vec4 color = texture(TEXTURE, uv);
+
+	if (glitch_intensity > 0.1) {
+		float offset = glitch_intensity * 0.005;
+		float r = texture(TEXTURE, uv + vec2(offset, 0.0)).r;
+		float g = texture(TEXTURE, uv).g;
+		float b = texture(TEXTURE, uv - vec2(offset, 0.0)).b;
+		color = vec4(r, g, b, color.a);
+	}
+
+	// Random pixel corruption
+	if (random(vec2(uv.x * TIME, uv.y)) > 1.0 - glitch_intensity * 0.05) {
+		color.rgb = vec3(random(uv + TIME));
+	}
+
+	COLOR = color;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glitch"]
+shader = SubResource("Shader_glitch")
+shader_parameter/glitch_intensity = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_terminal"]
+bg_color = Color(0.05, 0.05, 0.05, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.0, 1.0, 0.0, 0.5)
+
+[node name="TerminalWindow" type="Control"]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 310.0
+grow_horizontal = 0
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+material = SubResource("ShaderMaterial_glitch")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_terminal")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 5
+
+[node name="Header" type="HBoxContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 1, 0, 1)
+theme_override_font_sizes/font_size = 14
+text = "PROTOCOL47.exe"
+
+[node name="ThreatLabel" type="Label" parent="Panel/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.8, 0.3, 1)
+theme_override_font_sizes/font_size = 14
+text = "THREAT: 0%"
+
+[node name="MinimizeButton" type="Button" parent="Panel/VBoxContainer/Header"]
+layout_mode = 2
+text = "▼"
+
+[node name="LogContainer" type="RichTextLabel" parent="Panel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0, 1, 0, 1)
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+scroll_following = true
+
+[node name="CommandInput" type="LineEdit" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 1, 0, 1)
+theme_override_font_sizes/font_size = 12
+placeholder_text = "> type command..."
+caret_blink = true
+
+[node name="GlitchTimer" type="Timer" parent="."]
+wait_time = 0.05
+one_shot = false

@@ -6,16 +6,30 @@ extends Node3D
 @export var cleanup_distance_km: int = 10  # Cuántos km atrás mantener
 
 var letter_system: LetterSystem
+var special_events: SpecialEvents
 var current_km: int = 0
 var loaded_sections: Dictionary = {}  # {km: {bridges: [], houses: []}}
+var last_checked_km: int = -1  # Para evitar chequear eventos múltiples veces
+var nearby_house: Node3D = null  # Casa más cercana al jugador
 
 @onready var player: CharacterBody3D = $Player
 @onready var world_environment: WorldEnvironment = $WorldEnvironment
 @onready var directional_light: DirectionalLight3D = $DirectionalLight3D
+@onready var export_dialog: Control = $CanvasLayer/ExportDialog
+@onready var import_dialog: Control = $CanvasLayer/ImportDialog
+@onready var privacy_consent_dialog: Control = $CanvasLayer/PrivacyConsentDialog
+
+# Keyboard shortcuts overlay (cargado dinámicamente)
+var keyboard_shortcuts_overlay: Control = null
 
 # Precarga de escenas
 var blue_house_scene = preload("res://entities/Structures/BlueHouse.tscn")
 var bridge_scene = preload("res://entities/Structures/Bridge.tscn")
+var remy_scene = preload("res://entities/NPC/Remy.tscn")
+var mara_scene = preload("res://entities/NPC/Mara.tscn")
+var silas_scene = preload("res://entities/NPC/Silas.tscn")
+var water_particles_scene = preload("res://particles/WaterParticles.tscn")
+var deletion_effect_scene = preload("res://particles/DeletionEffect.tscn")
 
 func _ready():
 	print("[Main] Iniciando CODICE AZUL...")
@@ -24,6 +38,11 @@ func _ready():
 	letter_system = LetterSystem.new()
 	letter_system.name = "LetterSystem"
 	add_child(letter_system)
+
+	# Crear instancia del SpecialEvents
+	special_events = SpecialEvents.new()
+	special_events.name = "SpecialEvents"
+	add_child(special_events)
 
 	# Generar carta de bienvenida
 	if PlayerDataManager.days_since_first_launch == 0:
@@ -35,6 +54,9 @@ func _ready():
 	# Conectar señales
 	_connect_signals()
 
+	# Cargar keyboard shortcuts overlay
+	_setup_keyboard_shortcuts_overlay()
+
 	print("[Main] Juego iniciado. Kilómetro actual: %d" % current_km)
 
 func _connect_signals():
@@ -45,6 +67,31 @@ func _connect_signals():
 	RiverGenerator.biome_changed.connect(_on_biome_changed)
 	Protocol47.entity_deleted.connect(_on_entity_deleted)
 	Protocol47.threat_level_changed.connect(_on_threat_level_changed)
+	AchievementManager.achievement_unlocked.connect(_on_achievement_unlocked)
+
+	# Conectar diálogos de exportación/importación
+	if export_dialog:
+		export_dialog.export_confirmed.connect(_on_house_exported)
+		export_dialog.export_cancelled.connect(_on_export_cancelled)
+	if import_dialog:
+		import_dialog.import_completed.connect(_on_house_imported)
+		import_dialog.import_cancelled.connect(_on_import_cancelled)
+	if privacy_consent_dialog:
+		privacy_consent_dialog.consent_accepted.connect(_on_privacy_consent_accepted)
+		privacy_consent_dialog.consent_declined.connect(_on_privacy_consent_declined)
+
+func _setup_keyboard_shortcuts_overlay():
+	"""
+	Configura el keyboard shortcuts overlay (F12)
+	"""
+	var overlay_scene = load("res://ui/KeyboardShortcutsOverlay.tscn")
+	if overlay_scene:
+		keyboard_shortcuts_overlay = overlay_scene.instantiate()
+		# Agregar al CanvasLayer existente
+		var canvas_layer = get_node_or_null("CanvasLayer")
+		if canvas_layer:
+			canvas_layer.add_child(keyboard_shortcuts_overlay)
+			print("[Main] Keyboard shortcuts overlay cargado (F12)")
 
 func _generate_initial_river():
 	"""
@@ -66,7 +113,9 @@ func _load_river_section(km: int):
 
 	var section_data = {
 		"bridges": [],
-		"houses": []
+		"houses": [],
+		"npcs": [],
+		"particles": []
 	}
 
 	# Instanciar puente
@@ -83,7 +132,69 @@ func _load_river_section(km: int):
 		add_child(house)
 		section_data["houses"].append(house)
 
+	# Instanciar NPCs según condiciones
+	_spawn_npcs_for_section(km, section, section_data)
+
+	# Instanciar partículas de agua a lo largo del río
+	_spawn_water_particles_for_section(km, section_data)
+
 	loaded_sections[km] = section_data
+
+func _spawn_npcs_for_section(km: int, section: Dictionary, section_data: Dictionary):
+	"""
+	Spawns NPCs based on section conditions
+	"""
+	# Remy aparece en números primos
+	if RiverGenerator._is_prime(km):
+		var remy = remy_scene.instantiate()
+		remy.position = Vector3(5, 0, km * 10.0)
+		add_child(remy)
+		section_data["npcs"].append(remy)
+		print("[Main] Remy spawned en km %d (primo)" % km)
+
+	# Silas aparece en potencias de 2 (2, 4, 8, 16, 32, 64, 128, 256...)
+	if _is_power_of_two(km) and km > 0:
+		var silas = silas_scene.instantiate()
+		silas.attached_bridge_km = km
+		# Posicionar junto al puente del kilómetro
+		silas.position = Vector3(3, 0, km * 10.0)
+		add_child(silas)
+		section_data["npcs"].append(silas)
+
+		# Vincular Silas al puente de la sección
+		if section_data["bridges"].size() > 0:
+			silas.attach_to_bridge(section_data["bridges"][0])
+
+		print("[Main] Silas spawned en km %d (potencia de 2)" % km)
+
+	# Mara aparece si el jugador está en pausa larga en kilómetros especiales
+	if km % 100 == 0 and PlayerDataManager.get_idle_time() > 120.0:
+		var mara = mara_scene.instantiate()
+		mara.position = Vector3(-5, 0, km * 10.0)
+		add_child(mara)
+		section_data["npcs"].append(mara)
+		print("[Main] Mara spawned en km %d (pausa larga)" % km)
+
+func _is_power_of_two(n: int) -> bool:
+	"""
+	Verifica si un número es potencia de 2
+	"""
+	if n <= 0:
+		return false
+	return (n & (n - 1)) == 0
+
+func _spawn_water_particles_for_section(km: int, section_data: Dictionary):
+	"""
+	Spawns water particles along the river for visual ambience
+	"""
+	# Spawn 3 particle systems per section (every ~3.3m along the 10m section)
+	for i in range(3):
+		var water_particles = water_particles_scene.instantiate()
+		# Position along the river center, spaced out
+		var z_offset = km * 10.0 + (i * 3.5) + randf_range(-1.0, 1.0)
+		water_particles.position = Vector3(0, 0.2, z_offset)
+		add_child(water_particles)
+		section_data["particles"].append(water_particles)
 
 func _unload_river_section(km: int):
 	"""
@@ -106,12 +217,32 @@ func _unload_river_section(km: int):
 		if is_instance_valid(house):
 			house.queue_free()
 
+	# Liberar NPCs
+	if section.has("npcs"):
+		for npc in section["npcs"]:
+			if is_instance_valid(npc):
+				npc.queue_free()
+
+	# Liberar partículas
+	if section.has("particles"):
+		for particle in section["particles"]:
+			if is_instance_valid(particle):
+				particle.queue_free()
+
 	loaded_sections.erase(km)
 
 func _process(_delta):
 	# Actualizar kilómetro basado en posición del jugador
 	if player:
 		current_km = int(player.position.z / 10.0)
+
+		# Detectar eventos especiales cuando cambia el kilómetro
+		if current_km != last_checked_km:
+			_check_special_events(current_km)
+			last_checked_km = current_km
+
+		# Detectar casa más cercana al jugador
+		_detect_nearby_house()
 
 		# Cargar secciones adelante
 		for km in range(current_km, current_km + render_distance_km):
@@ -121,6 +252,49 @@ func _process(_delta):
 		for km in loaded_sections.keys():
 			if km < current_km - cleanup_distance_km:
 				_unload_river_section(km)
+
+func _detect_nearby_house():
+	"""
+	Detecta la casa más cercana al jugador (dentro de 5m)
+	"""
+	var min_distance = 5.0  # Distancia máxima para interacción
+	var closest_house = null
+	var closest_dist = min_distance
+
+	# Buscar en secciones cargadas
+	for section in loaded_sections.values():
+		for house in section.get("houses", []):
+			if is_instance_valid(house):
+				var dist = player.global_position.distance_to(house.global_position)
+				if dist < closest_dist:
+					closest_dist = dist
+					closest_house = house
+
+	nearby_house = closest_house
+
+func _check_special_events(km: int):
+	"""
+	Verifica y procesa eventos especiales para un kilómetro
+	"""
+	if not special_events:
+		return
+
+	var events = special_events.check_for_special_events(km)
+
+	for event in events:
+		print("[Main] Evento especial en km %d: %s" % [km, event["type"]])
+
+		# Generar carta para el evento
+		special_events.generate_event_letter(event)
+
+		# Mostrar notificación en HUD (si existe)
+		var hud = get_node_or_null("CanvasLayer/GameHUD")
+		if hud and hud.has_method("show_notification"):
+			var message = event["data"].get("message", "Evento especial")
+			hud.show_notification(message, 5.0)
+
+	# Verificar achievements en cada cambio de kilómetro
+	AchievementManager.check_all_achievements()
 
 func _on_river_section_generated(km: int, section: Dictionary):
 	"""
@@ -136,6 +310,9 @@ func _on_biome_changed(biome_name: String, km: int):
 
 	# Cambiar iluminación según bioma
 	_update_lighting_for_biome(biome_name)
+
+	# Cambiar música según bioma
+	AudioManager.play_music(biome_name, true)
 
 func _update_lighting_for_biome(biome_name: String):
 	"""
@@ -167,6 +344,39 @@ func _on_entity_deleted(entity_id: String, reason: String):
 	"""
 	print("[Main] Entidad borrada: %s - Razón: %s" % [entity_id, reason])
 
+	# Encontrar la entidad para obtener su posición antes de borrarla
+	var entity_position = Vector3.ZERO
+	var entity_found = false
+
+	# Buscar en todas las secciones cargadas
+	for section in loaded_sections.values():
+		# Buscar en casas
+		for house in section["houses"]:
+			if is_instance_valid(house) and house.house_id == entity_id:
+				entity_position = house.global_position
+				entity_found = true
+				break
+		# Buscar en NPCs
+		if not entity_found:
+			for npc in section["npcs"]:
+				if is_instance_valid(npc) and npc.get("npc_id") == entity_id:
+					entity_position = npc.global_position
+					entity_found = true
+					break
+		if entity_found:
+			break
+
+	# Spawn deletion effect
+	if entity_found:
+		var deletion_effect = deletion_effect_scene.instantiate()
+		deletion_effect.position = entity_position
+		add_child(deletion_effect)
+		deletion_effect.emitting = true
+		# Auto-cleanup after effect finishes
+		await get_tree().create_timer(2.0).timeout
+		if is_instance_valid(deletion_effect):
+			deletion_effect.queue_free()
+
 	# Generar carta de Protocol47
 	letter_system.create_protocol47_letter(entity_id, reason)
 
@@ -179,7 +389,39 @@ func _on_threat_level_changed(level: float):
 		var adjustment = world_environment.environment.adjustment_brightness
 		world_environment.environment.adjustment_brightness = 1.0 - (level * 0.3)
 
+func _on_achievement_unlocked(achievement_id: String, achievement_data: Dictionary):
+	"""
+	Callback cuando se desbloquea un logro
+	"""
+	print("[Main] ¡Logro desbloqueado!: %s - %s" % [
+		achievement_data.get("name", "Desconocido"),
+		achievement_data.get("description", "")
+	])
+
+	# Mostrar notificación en HUD
+	var hud = get_node_or_null("CanvasLayer/GameHUD")
+	if hud and hud.has_method("show_notification"):
+		var message = "🏆 %s: %s" % [
+			achievement_data.get("name", "Logro"),
+			achievement_data.get("description", "")
+		]
+		hud.show_notification(message, 7.0)
+
+	# Reproducir sonido de achievement
+	AudioManager.play_ui_sound("button_click", 0.0, 5.0)  # Placeholder
+
 func _input(event):
+	# Imprimir casa cercana con "P"
+	if event is InputEventKey and event.pressed and event.keycode == KEY_P:
+		if nearby_house:
+			_try_export_house(nearby_house)
+
+	# Abrir diálogo de importación con "I"
+	if event is InputEventKey and event.pressed and event.keycode == KEY_I:
+		if import_dialog:
+			print("[Main] Abriendo diálogo de importación")
+			import_dialog.show_dialog()
+
 	# Debug: guardar juego con F5
 	if event.is_action_pressed("ui_accept"):  # Enter
 		print("[Main] Guardando juego...")
@@ -201,6 +443,98 @@ func _input(event):
 		}
 		var letter = letter_system.register_action(action)
 		print("[Main] Carta generada: %s" % letter["content"])
+
+func _try_export_house(house: Node3D):
+	"""
+	Intenta exportar una casa, verificando primero el consentimiento
+	"""
+	if not house or not export_dialog:
+		return
+
+	# Verificar si ya dio consentimiento
+	if privacy_consent_dialog and privacy_consent_dialog.has_consent():
+		# Ya tiene consentimiento, proceder directamente
+		print("[Main] Abriendo diálogo de exportación para casa %s" % house.house_id)
+		export_dialog.show_for_house(house)
+	else:
+		# Mostrar diálogo de consentimiento primero
+		print("[Main] Solicitando consentimiento de privacidad")
+		privacy_consent_dialog.show_dialog()
+
+func _on_privacy_consent_accepted():
+	"""
+	Callback cuando el usuario acepta el consentimiento
+	"""
+	print("[Main] Consentimiento aceptado, procediendo con exportación")
+
+	# Ahora sí, mostrar el diálogo de exportación
+	if nearby_house and export_dialog:
+		export_dialog.show_for_house(nearby_house)
+
+func _on_privacy_consent_declined():
+	"""
+	Callback cuando el usuario rechaza el consentimiento
+	"""
+	print("[Main] Consentimiento rechazado, exportación cancelada")
+
+	# Mostrar notificación
+	var hud = get_node_or_null("CanvasLayer/GameHUD")
+	if hud and hud.has_method("show_notification"):
+		hud.show_notification("Exportación cancelada: consentimiento no otorgado", 4.0)
+
+func _on_house_exported(house: Node3D):
+	"""
+	Callback cuando se exporta una casa
+	"""
+	print("[Main] Casa %s exportada exitosamente" % house.house_id)
+
+	# Generar carta sobre la exportación
+	letter_system.register_action({
+		"type": "print_house",
+		"kilometer": house.kilometer,
+		"house_id": house.house_id,
+		"timestamp": Time.get_unix_time_from_system()
+	})
+
+	# Mostrar notificación
+	var hud = get_node_or_null("CanvasLayer/GameHUD")
+	if hud and hud.has_method("show_notification"):
+		hud.show_notification("Casa impresa y guardada como golden!", 5.0)
+
+func _on_export_cancelled():
+	"""
+	Callback cuando se cancela la exportación
+	"""
+	print("[Main] Exportación cancelada")
+
+func _on_house_imported(house_data: Dictionary):
+	"""
+	Callback cuando se importa una casa desde QR
+	"""
+	var house_id = house_data.get("house_id", "UNKNOWN")
+	print("[Main] Casa %s importada desde QR" % house_id)
+
+	# Generar carta sobre la importación
+	letter_system.register_action({
+		"type": "scan_qr",
+		"kilometer": current_km,
+		"house_id": house_id,
+		"timestamp": Time.get_unix_time_from_system()
+	})
+
+	# Mostrar notificación
+	var hud = get_node_or_null("CanvasLayer/GameHUD")
+	if hud and hud.has_method("show_notification"):
+		hud.show_notification("¡Casa Dorada importada! Aparecerá en tu río.", 5.0)
+
+	# La casa aparecerá automáticamente en el próximo load de esa sección
+	# ya que BlueHouse.initialize() chequea ExportManager
+
+func _on_import_cancelled():
+	"""
+	Callback cuando se cancela la importación
+	"""
+	print("[Main] Importación cancelada")
 
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:

@@ -45,6 +45,10 @@ func _on_body_entered(body):
 			_player_has_met = true
 			if not PlayerDataManager.npcs_met.has(npc_id):
 				PlayerDataManager.npcs_met.append(npc_id)
+
+			# Sonido de aparición de NPC
+			AudioManager.play_sfx("npc_appear")
+
 			emit_signal("npc_met", npc_id)
 
 func _on_body_exited(body):
@@ -77,6 +81,9 @@ func start_dialogue():
 
 	_dialogue_active = true
 	_last_interaction_time = Time.get_unix_time_from_system()
+
+	# Sonido de NPC hablando
+	AudioManager.play_sfx("npc_speak")
 
 	var dialogue = generate_dialogue()
 	print("[%s] %s" % [npc_name, dialogue])

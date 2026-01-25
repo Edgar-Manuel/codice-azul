@@ -1,0 +1,116 @@
+[gd_scene load_steps=3 format=3 uid="uid://exp0rtd1alog"]
+
+[ext_resource type="Script" path="res://ui/ExportDialog.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.1, 0.1, 0.15, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0.7, 1.0, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ExportDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="DialogPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -250.0
+offset_right = 300.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DialogPanel"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Title" type="Label" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.7, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "Imprimir Casa Azul"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="InfoLabel" type="RichTextLabel" parent="DialogPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "[center]¿Deseas imprimir esta Casa Azul?
+
+Al imprimirla:
+• Se generará un archivo de texto con código QR
+• La casa se volverá [color=gold]DORADA[/color] (inmune a Protocol47)
+• Podrás compartir el archivo con otros jugadores
+• El archivo se guardará en: [color=cyan]user://exported_houses/[/color]
+
+[b]Esta acción NO se puede deshacer.[/b][/center]"
+fit_content = true
+scroll_active = false
+
+[node name="HouseInfo" type="Label" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Casa: [ID] | Km: [KM] | Descubierta: [TIME]"
+horizontal_alignment = 1
+
+[node name="HSeparator2" type="HSeparator" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="CancelButton" type="Button" parent="DialogPanel/VBoxContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "Cancelar"
+
+[node name="ConfirmButton" type="Button" parent="DialogPanel/VBoxContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.7, 1)
+text = "Imprimir"
+
+[node name="StatusLabel" type="Label" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 1, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+horizontal_alignment = 1

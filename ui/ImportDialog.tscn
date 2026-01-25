@@ -1,0 +1,121 @@
+[gd_scene load_steps=3 format=3 uid="uid://1mp0rtd1alog"]
+
+[ext_resource type="Script" path="res://ui/ImportDialog.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.1, 0.1, 0.15, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1.0, 0.7, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ImportDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="DialogPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -300.0
+offset_right = 350.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DialogPanel"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Title" type="Label" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.5, 1)
+theme_override_font_sizes/font_size = 24
+text = "Importar Casa Dorada"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="InfoLabel" type="RichTextLabel" parent="DialogPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "[center]Pega el código QR de una Casa Azul exportada.
+El código debe estar entre las líneas:
+[color=cyan]QR_CODE_DATA_START[/color] y [color=cyan]QR_CODE_DATA_END[/color]
+
+La casa aparecerá como [color=gold]Casa Dorada[/color] en tu río.[/center]"
+fit_content = true
+scroll_active = false
+
+[node name="QRInputLabel" type="Label" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+text = "Código QR:"
+
+[node name="QRInputText" type="TextEdit" parent="DialogPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_vertical = 3
+placeholder_text = "Pega aquí el código QR completo..."
+wrap_mode = 1
+
+[node name="HSeparator2" type="HSeparator" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ClearButton" type="Button" parent="DialogPanel/VBoxContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+text = "Limpiar"
+
+[node name="CancelButton" type="Button" parent="DialogPanel/VBoxContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+text = "Cancelar"
+
+[node name="ImportButton" type="Button" parent="DialogPanel/VBoxContainer/ButtonsContainer"]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.7, 1)
+text = "Importar"
+
+[node name="StatusLabel" type="Label" parent="DialogPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 1, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3

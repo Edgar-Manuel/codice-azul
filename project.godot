@@ -13,7 +13,7 @@ config_version=5
 config/name="CODICE AZUL"
 config/description="Un juego para enviarte cartas a ti mismo"
 config/version="0.1.0-prealpha"
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/MainMenu.tscn"
 config/features=PackedStringArray("4.2", "Mobile")
 config/icon="res://icon.svg"
 
@@ -22,6 +22,10 @@ config/icon="res://icon.svg"
 PlayerDataManager="*res://_autoload/PlayerDataManager.gd"
 RiverGenerator="*res://_autoload/RiverGenerator.gd"
 Protocol47="*res://_autoload/Protocol47.gd"
+AudioManager="*res://_autoload/AudioManager.tscn"
+AchievementManager="*res://_autoload/AchievementManager.gd"
+ExportManager="*res://_autoload/ExportManager.gd"
+Theme="*res://core/Theme.gd"
 
 [display]
 
@@ -38,3 +42,7 @@ textures/vram_compression/import_etc2_astc=true
 [privacy]
 
 network/ssl/certificates=""
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
