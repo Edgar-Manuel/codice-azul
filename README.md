@@ -25,8 +25,8 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 ## 🎮 Estado del Desarrollo
 
-**Versión Actual**: 0.5.0-alpha
-**Progreso**: 5/8 Milestones Completados (62.5%)
+**Versión Actual**: 0.7.0-alpha
+**Progreso**: 7/8 Milestones Completados (87.5%)
 
 ### ✅ Implementado (Milestone 1 - Completado)
 
@@ -238,6 +238,82 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 📄 **Documentación detallada**: Ver `MILESTONE5.md`
 
+### ✅ Implementado (Milestone 6 - Export & Persistence - Completado)
+
+#### Export/Import System
+- ✅ **ExportManager autoload**
+  - Exportación de casas a formato texto con QR codes
+  - Compresión GZIP + Base64 para QR compactos
+  - Importación desde QR codes
+  - Persistencia de casas exportadas/importadas
+- ✅ **ExportDialog UI**
+  - Interfaz de exportación con preview
+  - Generación de "PDFs" en formato texto ASCII art
+  - Display de QR code como texto seleccionable
+  - Guardar archivos en user://exported_houses/
+- ✅ **ImportDialog UI**
+  - Pegar QR codes desde clipboard
+  - Validación y parsing de datos
+  - Feedback visual de éxito/error
+- ✅ **PrivacyConsentDialog**
+  - Consentimiento GDPR-compliant
+  - Explicación detallada de uso de datos
+  - Consentimiento revocable
+  - Persistencia de estado de consentimiento
+
+#### Golden Houses System
+- ✅ **Casa Dorada visual upgrade**
+  - Material dorado con emisión
+  - Inmunidad a Protocol47
+  - Auto-detección de casas exportadas
+  - Casas importadas también son doradas
+
+#### Integration
+- ✅ Hotkeys P (print) y I (import) en Main.gd
+- ✅ Detección de casas cercanas
+- ✅ Flujo de consentimiento integrado
+- ✅ 1000+ líneas de código nuevo
+
+📄 **Documentación detallada**: Ver `MILESTONE6.md`
+
+### ✅ Implementado (Milestone 7 - Main Menu & Polish - Completado)
+
+#### Main Menu System
+- ✅ **MainMenu scene**
+  - Lore-rich introduction con typing animation
+  - 5 textos de lore rotativos
+  - Navegación completa (Jugar, Settings, Créditos, Salir)
+  - Detección de primer inicio para tutorial
+  - Fade transitions suaves
+- ✅ **SettingsMenu**
+  - Audio controls (Master, Music, SFX)
+  - Video options (Fullscreen, VSync)
+  - Accessibility (Text size, High contrast)
+  - Persistencia automática de configuración
+  - Reset to defaults
+- ✅ **CreditsScreen**
+  - Auto-scrolling credits con 10 secciones
+  - Filosofía del proyecto completa
+  - Pause/resume con SPACE
+  - Navegación con teclado
+
+#### Tutorial System
+- ✅ **TutorialOverlay interactivo**
+  - 10 pasos de tutorial completo
+  - Cubre todos los sistemas del juego
+  - Skippable con tracking persistente
+  - Forward/backward navigation
+  - Integrado con flujo de primer inicio
+
+#### Integration
+- ✅ Cambio de main scene a MainMenu.tscn
+- ✅ Tutorial automático para nuevos jugadores
+- ✅ Settings persistentes en PlayerDataManager
+- ✅ UI consistente en todo el juego
+- ✅ 1689+ líneas de código nuevo
+
+📄 **Documentación detallada**: Ver `MILESTONE7.md`
+
 ---
 
 ## 🗺️ Roadmap
@@ -280,18 +356,21 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 - [x] SpecialEvents autoload
 - [x] Expansión de LetterSystem (+233%)
 
-### 📋 Milestone 6: PDF Export & Persistence
-- [ ] Sistema de impresión a PDF real
-- [ ] Generación de QR codes
-- [ ] Sistema de importación desde QR
-- [ ] Golden houses con visual upgrade
-- [ ] Pantalla de consentimiento
+### ✅ Milestone 6: PDF Export & Persistence - COMPLETADO
+- [x] Sistema de exportación a formato texto con QR
+- [x] Generación de QR codes (Base64 + GZIP)
+- [x] Sistema de importación desde QR
+- [x] Golden houses con visual upgrade
+- [x] Pantalla de consentimiento GDPR-compliant
+- [x] ExportManager autoload
+- [x] Export/Import dialogs
 
-### 📋 Milestone 7: Main Menu & Polish
-- [ ] Menú principal con lore
-- [ ] Configuración de accesibilidad
-- [ ] Tutorial/onboarding
-- [ ] Credits screen
+### ✅ Milestone 7: Main Menu & Polish - COMPLETADO
+- [x] Menú principal con lore animado
+- [x] Settings menu (Audio, Video, Accessibility)
+- [x] Tutorial/onboarding de 10 pasos
+- [x] Credits screen con auto-scroll
+- [x] Integración completa del flujo de usuario
 
 ### 📋 Milestone 8: Testing & Deployment
 - [ ] Bugfixing completo
@@ -313,7 +392,8 @@ res://
 │   ├── RiverGenerator.gd      # Generación procedural
 │   ├── Protocol47.gd          # Sistema de degradación
 │   ├── AudioManager.tscn      # Sistema de audio centralizado
-│   └── AchievementManager.gd  # Sistema de logros
+│   ├── AchievementManager.gd  # Sistema de logros
+│   └── ExportManager.gd       # Sistema de exportación/importación
 ├── core/
 │   └── systems/
 │       ├── LetterSystem.gd    # Sistema de cartas (100+ templates)
@@ -336,13 +416,21 @@ res://
 │       ├── Bridge.gd
 │       └── Bridge.tscn
 ├── scenes/
-│   ├── Main.gd
-│   └── Main.tscn
+│   ├── Main.gd                # Escena de gameplay
+│   ├── Main.tscn
+│   ├── MainMenu.gd            # Menú principal
+│   └── MainMenu.tscn
 ├── ui/
 │   ├── LetterUI.tscn          # Interfaz de cartas
 │   ├── TerminalWindow.tscn    # Terminal de Protocol47
 │   ├── GameHUD.tscn           # HUD del jugador
-│   └── VignetteOverlay.tscn   # Post-processing overlay
+│   ├── VignetteOverlay.tscn   # Post-processing overlay
+│   ├── ExportDialog.tscn      # Diálogo de exportación
+│   ├── ImportDialog.tscn      # Diálogo de importación
+│   ├── PrivacyConsentDialog.tscn # Diálogo de consentimiento
+│   ├── SettingsMenu.tscn      # Menú de configuración
+│   ├── CreditsScreen.tscn     # Pantalla de créditos
+│   └── TutorialOverlay.tscn   # Sistema de tutorial
 ├── shaders/
 │   ├── pixelation.gdshader    # Shader de pixelación (Remy)
 │   ├── glitch.gdshader        # Shader de glitch (Protocol47)
@@ -365,6 +453,8 @@ res://
 ├── MILESTONE3.md
 ├── MILESTONE4.md
 ├── MILESTONE5.md
+├── MILESTONE6.md
+├── MILESTONE7.md
 └── README.md
 ```
 
@@ -474,7 +564,7 @@ cd C-digo-Azul-
 godot4 --editor project.godot
 
 # O ejecutar directamente
-godot4 --path . scenes/Main.tscn
+godot4 --path . scenes/MainMenu.tscn
 ```
 
 ### Controles
@@ -487,11 +577,14 @@ godot4 --path . scenes/Main.tscn
 #### Interacción
 - **E** - Recibir carta de Mara (cuando está cerca)
 - **SPACE** - Saltar animación de escritura (en cartas)
+- **P** - Exportar casa cercana (requiere consentimiento)
+- **I** - Importar casa desde QR code
 
 #### UI
 - **F1** - Toggle Terminal de Protocol47
+- **T** - Abrir Terminal de Protocol47
 - **~** (tilde) - Enfocar input de terminal
-- **ESC** - Cerrar carta actual
+- **ESC** - Cerrar carta/menú actual
 
 #### Debug
 - **Enter** - Guardar juego
