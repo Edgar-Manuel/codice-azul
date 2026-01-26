@@ -10,7 +10,8 @@ var dialogue_pool: Array[String] = []
 
 func _ready():
 	super._ready()
-	npc_id = "silas_bridge_%d" % attached_bridge_km
+	# Usamos "silas" como ID base para achievements, aunque hay múltiples instancias
+	npc_id = "silas"
 	npc_name = "Silas"
 	dialogue_style = "philosophical"
 

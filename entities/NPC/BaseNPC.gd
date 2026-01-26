@@ -45,6 +45,8 @@ func _on_body_entered(body):
 			_player_has_met = true
 			if not PlayerDataManager.npcs_met.has(npc_id):
 				PlayerDataManager.npcs_met.append(npc_id)
+				# Registrar stat para achievements (npc_met_remy, npc_met_silas, etc.)
+				PlayerDataManager.set_stat("npc_met_%s" % npc_id, true)
 
 			# Sonido de aparición de NPC
 			AudioManager.play_sfx("npc_appear")

@@ -11,7 +11,7 @@ var spawn_time: float = 0.0
 
 func _ready():
 	super._ready()
-	npc_id = "mara_postal"
+	npc_id = "mara"
 	npc_name = "Mara"
 	dialogue_style = "postal"
 

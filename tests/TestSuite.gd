@@ -1,0 +1,268 @@
+extends Node
+## TestSuite - Pruebas básicas para verificar que los sistemas funcionan
+## Ejecutar como escena para ver resultados en consola
+
+func _ready():
+	print("=" * 60)
+	print("CODICE AZUL - TEST SUITE")
+	print("=" * 60)
+	print("")
+	
+	var tests_passed = 0
+	var tests_failed = 0
+	
+	# Test 1: PlayerDataManager
+	print("[TEST] PlayerDataManager...")
+	if _test_player_data_manager():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+	
+	# Test 2: AchievementManager
+	print("[TEST] AchievementManager...")
+	if _test_achievement_manager():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+	
+	# Test 3: Protocol47
+	print("[TEST] Protocol47...")
+	if _test_protocol47():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+	
+	# Test 4: RiverGenerator
+	print("[TEST] RiverGenerator...")
+	if _test_river_generator():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+	
+	# Test 5: AudioManager
+	print("[TEST] AudioManager...")
+	if _test_audio_manager():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+	
+	# Test 6: ExportManager
+	print("[TEST] ExportManager...")
+	if _test_export_manager():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+	
+	# Test 7: Theme
+	print("[TEST] Theme...")
+	if _test_theme():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+	
+	# Resumen
+	print("")
+	print("=" * 60)
+	print("RESULTADOS: %d passed, %d failed" % [tests_passed, tests_failed])
+	print("=" * 60)
+	
+	if tests_failed == 0:
+		print("🎉 Todos los tests pasaron!")
+	else:
+		print("⚠️ Algunos tests fallaron. Revisa los errores arriba.")
+
+func _test_player_data_manager() -> bool:
+	# Verificar que las funciones existen y funcionan
+	var success = true
+	
+	# Test load_game
+	var data = PlayerDataManager.load_game()
+	if not data is Dictionary:
+		print("    - load_game() no retorna Dictionary")
+		success = false
+	
+	# Test get_stat
+	var stat = PlayerDataManager.get_stat("test_stat", 42)
+	if stat != 42:
+		print("    - get_stat() no retorna valor default correcto")
+		success = false
+	
+	# Test increment_stat
+	PlayerDataManager.increment_stat("test_stat_increment", 5)
+	var after = PlayerDataManager.get_stat("test_stat_increment", 0)
+	if after != 5:
+		print("    - increment_stat() no incrementa correctamente")
+		success = false
+	
+	# Test set_stat
+	PlayerDataManager.set_stat("test_stat_set", true)
+	var set_result = PlayerDataManager.get_stat("test_stat_set", false)
+	if set_result != true:
+		print("    - set_stat() no establece correctamente")
+		success = false
+	
+	# Test get_pause_pattern
+	var pause = PlayerDataManager.get_pause_pattern()
+	if not pause is float:
+		print("    - get_pause_pattern() no retorna float")
+		success = false
+	
+	return success
+
+func _test_achievement_manager() -> bool:
+	var success = true
+	
+	# Verificar que existe la lista de achievements
+	var all_achievements = AchievementManager.get_all_achievements()
+	if all_achievements.is_empty():
+		print("    - No hay achievements definidos")
+		success = false
+	
+	# Verificar que podemos obtener progress
+	var progress = AchievementManager.get_achievement_progress("first_steps")
+	if not progress is float:
+		print("    - get_achievement_progress() no retorna float")
+		success = false
+	
+	return success
+
+func _test_protocol47() -> bool:
+	var success = true
+	
+	# Verificar threat level
+	var threat = Protocol47.get_threat_percentage()
+	if not threat is int:
+		print("    - get_threat_percentage() no retorna int")
+		success = false
+	
+	# Verificar statistics
+	var stats = Protocol47.get_statistics()
+	if not stats.has("entities_deleted"):
+		print("    - get_statistics() no contiene entities_deleted")
+		success = false
+	
+	# Verificar logs
+	var logs = Protocol47.get_logs(5)
+	if not logs is Array:
+		print("    - get_logs() no retorna Array")
+		success = false
+	
+	return success
+
+func _test_river_generator() -> bool:
+	var success = true
+	
+	# Generar una sección
+	var section = RiverGenerator.generate_river_section(0)
+	
+	if not section.has("biome"):
+		print("    - generate_river_section() no contiene biome")
+		success = false
+	
+	if not section.has("bridge"):
+		print("    - generate_river_section() no contiene bridge")
+		success = false
+	
+	if not section.has("blue_houses"):
+		print("    - generate_river_section() no contiene blue_houses")
+		success = false
+	
+	# Verificar bioma
+	var biome = RiverGenerator.get_biome_at_km(0)
+	if not biome.has("name"):
+		print("    - get_biome_at_km() no contiene name")
+		success = false
+	
+	return success
+
+func _test_audio_manager() -> bool:
+	var success = true
+	
+	# Verificar funciones existen
+	if not AudioManager.has_method("play_sfx"):
+		print("    - play_sfx() no existe")
+		success = false
+	
+	if not AudioManager.has_method("play_ui_sound"):
+		print("    - play_ui_sound() no existe")
+		success = false
+	
+	if not AudioManager.has_method("play_ambient"):
+		print("    - play_ambient() no existe")
+		success = false
+	
+	if not AudioManager.has_method("stop_ambient"):
+		print("    - stop_ambient() no existe")
+		success = false
+	
+	# Verificar que get_current_music_track retorna string
+	var track = AudioManager.get_current_music_track()
+	if not track is String:
+		print("    - get_current_music_track() no retorna String")
+		success = false
+	
+	return success
+
+func _test_export_manager() -> bool:
+	var success = true
+	
+	# Verificar funciones existen
+	if not ExportManager.has_method("is_house_exported"):
+		print("    - is_house_exported() no existe")
+		success = false
+	
+	if not ExportManager.has_method("get_export_count"):
+		print("    - get_export_count() no existe")
+		success = false
+	
+	# Verificar que get_export_count retorna int
+	var count = ExportManager.get_export_count()
+	if not count is int:
+		print("    - get_export_count() no retorna int")
+		success = false
+	
+	return success
+
+func _test_theme() -> bool:
+	var success = true
+	
+	# Verificar que Theme existe (es autoload)
+	if not Theme:
+		print("    - Theme autoload no existe")
+		return false
+	
+	# Verificar get_color
+	var color = Theme.get_color("primary_blue")
+	if not color is Color:
+		print("    - get_color() no retorna Color")
+		success = false
+	
+	# Verificar high contrast toggle
+	var initial = Theme.is_high_contrast()
+	Theme.set_high_contrast(true)
+	if not Theme.is_high_contrast():
+		print("    - set_high_contrast(true) no funciona")
+		success = false
+	Theme.set_high_contrast(false)
+	if Theme.is_high_contrast():
+		print("    - set_high_contrast(false) no funciona")
+		success = false
+	
+	# Restaurar valor inicial
+	Theme.set_high_contrast(initial)
+	
+	return success

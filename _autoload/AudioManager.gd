@@ -246,18 +246,62 @@ func play_sfx(sfx_name: String, pitch_variation: float = 0.0, volume_db: float =
 		else:
 			print("[AudioManager] Error al cargar SFX: %s" % sfx_path)
 
-func play_ui_sound(sfx_name: String):
+func play_ui_sound(sfx_name: String, volume_db: float = 0.0, pitch_variation: float = 0.0):
 	"""
 	Reproduce sonido de UI
 	"""
-	play_sfx(sfx_name)
+	play_sfx(sfx_name, pitch_variation, volume_db)
 
 func play_ambient(ambient_name: String, loop: bool = true):
 	"""
-	Reproduce sonido ambiental
+	Reproduce sonido ambiental (agua, viento, etc.)
 	"""
-	# TODO: Implementar sonidos ambientales
-	print("[AudioManager] Ambient: %s (placeholder)" % ambient_name)
+	var ambient_path = ""
+	
+	# Mapear nombre a archivo
+	match ambient_name:
+		"water", "river":
+			ambient_path = "res://audio/sfx/water_ambient.wav"
+		_:
+			ambient_path = "res://audio/sfx/%s.wav" % ambient_name
+	
+	# Verificar si el archivo existe
+	if not FileAccess.file_exists(ambient_path):
+		print("[AudioManager] Ambient no encontrado: %s" % ambient_path)
+		return
+	
+	# Cargar y reproducir
+	var audio_stream = load(ambient_path)
+	if audio_stream and ambient_player:
+		ambient_player.stream = audio_stream
+		# Configurar loop si es necesario (solo para AudioStreamWAV/OGG)
+		if audio_stream.has_method("set_loop"):
+			audio_stream.set_loop(loop)
+		ambient_player.volume_db = linear_to_db(ambient_volume)
+		ambient_player.play()
+		print("[AudioManager] Ambient iniciado: %s (loop: %s)" % [ambient_name, loop])
+
+func stop_ambient(fade_out: bool = true):
+	"""
+	Detiene el sonido ambiental
+	"""
+	if not ambient_player or not ambient_player.playing:
+		return
+	
+	if fade_out:
+		var tween = create_tween()
+		tween.tween_property(ambient_player, "volume_db", -80, 1.0)
+		tween.finished.connect(func(): ambient_player.stop())
+	else:
+		ambient_player.stop()
+
+func set_ambient_volume(volume: float):
+	"""
+	Ajusta volumen de ambiente (0.0 a 1.0)
+	"""
+	ambient_volume = clamp(volume, 0.0, 1.0)
+	if ambient_player:
+		ambient_player.volume_db = linear_to_db(ambient_volume)
 
 func _get_available_player(pool: Node) -> AudioStreamPlayer:
 	"""

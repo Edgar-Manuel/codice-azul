@@ -65,7 +65,33 @@ func _play_footstep():
 	"""
 	Reproduce sonido de paso
 	"""
-	# Detectar superficie (por ahora siempre grass)
-	var surface = "grass"  # TODO: Detectar si está en puente (wood)
-
+	# Detectar superficie usando raycast
+	var surface = _detect_surface()
+	
 	AudioManager.play_sfx("footstep_" + surface, 0.2, -10.0)  # Pitch variation, volumen bajo
+
+func _detect_surface() -> String:
+	"""
+	Detecta el tipo de superficie bajo el jugador usando raycast
+	Retorna: "wood" si está en puente, "grass" si no
+	"""
+	# Crear raycast hacia abajo
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.create(
+		global_position,
+		global_position + Vector3(0, -2, 0)
+	)
+	query.exclude = [self]
+	
+	var result = space_state.intersect_ray(query)
+	
+	if result:
+		var collider = result.collider
+		# Verificar si el collider está en el grupo "bridges"
+		if collider and collider.is_in_group("bridges"):
+			return "wood"
+		# También verificar el padre por si el collider es un StaticBody dentro del puente
+		if collider and collider.get_parent() and collider.get_parent().is_in_group("bridges"):
+			return "wood"
+	
+	return "grass"

@@ -163,6 +163,9 @@ func register_action(action: Dictionary) -> Dictionary:
 		_volatile_cache.remove_at(0)
 
 	emit_signal("letter_created", letter)
+	
+	# Incrementar estadística de cartas generadas
+	PlayerDataManager.increment_stat("letters_generated", 1)
 
 	return letter
 

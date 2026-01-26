@@ -130,6 +130,7 @@ func open_house():
 
 	# Registrar acción en PlayerDataManager
 	PlayerDataManager.register_action("open_house", {"house_id": house_id})
+	PlayerDataManager.increment_stat("houses_visited", 1)
 
 func print_house():
 	"""

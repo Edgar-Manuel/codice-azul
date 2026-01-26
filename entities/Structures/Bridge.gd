@@ -25,6 +25,9 @@ var current_weight: float = 0.0
 
 func _ready():
 	add_to_group("bridges")
+	# También añadir StaticBody al grupo para detección de raycast del jugador
+	if static_body:
+		static_body.add_to_group("bridges")
 	_setup_visuals()
 	_connect_signals()
 
@@ -126,6 +129,7 @@ func cross_bridge(player_weight: float = 10.0):
 
 	# Registrar acción en PlayerDataManager
 	PlayerDataManager.register_action("cross_bridge", {"bridge_id": bridge_id})
+	PlayerDataManager.increment_stat("bridges_crossed", 1)
 
 	# Si tiene diálogo (Silas), mostrar
 	if has_dialogue:

@@ -260,6 +260,9 @@ func attempt_save(entity_id: String, action: String = "override") -> bool:
 
 		# Sonido de éxito
 		AudioManager.play_sfx("override_success")
+		
+		# Incrementar estadística para achievements
+		PlayerDataManager.increment_stat("overrides_successful", 1)
 
 		emit_signal("override_attempted", entity_id, true)
 		return true

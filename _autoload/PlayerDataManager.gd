@@ -31,6 +31,9 @@ var houses_unlocked: int = 0
 var houses_lost_to_47: int = 0
 var npcs_met: Array = []
 
+# Persistent save data (accesible por otros sistemas)
+var save_data: Dictionary = {}
+
 func _ready():
 	_generate_anonymous_seed()
 	_load_or_create_save()
@@ -132,23 +135,26 @@ func save_game():
 	Guarda el estado del juego
 	CRÍTICO: NO guarda texto de cartas, solo metadatos
 	"""
-	var save_data = {
-		"metadata": {
-			"seed": player_seed,
-			"playtime_seconds": playtime_seconds,
-			"days_since_first_launch": days_since_first_launch,
-			"protocol47_affinity": protocol47_affinity,
-			"last_save_timestamp": Time.get_unix_time_from_system()
-		},
-		"river_state": {
-			"current_km": current_km,
-			"bridges_crossed": bridges_crossed,
-			"houses_unlocked": houses_unlocked,
-			"houses_lost_to_47": houses_lost_to_47,
-			"npcs_met": npcs_met
-		},
-		"emotional_log": emotional_log
+	# Actualizar save_data con estado actual (preservando stats, settings, achievements, etc.)
+	save_data["metadata"] = {
+		"seed": player_seed,
+		"playtime_seconds": playtime_seconds,
+		"days_since_first_launch": days_since_first_launch,
+		"protocol47_affinity": protocol47_affinity,
+		"last_save_timestamp": Time.get_unix_time_from_system()
 	}
+	save_data["river_state"] = {
+		"current_km": current_km,
+		"bridges_crossed": bridges_crossed,
+		"houses_unlocked": houses_unlocked,
+		"houses_lost_to_47": houses_lost_to_47,
+		"npcs_met": npcs_met
+	}
+	save_data["emotional_log"] = emotional_log
+	
+	# Asegurar que stats existe
+	if not save_data.has("stats"):
+		save_data["stats"] = {}
 
 	var save_path = "user://codice_azul_%s.save" % player_seed.left(16)
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
@@ -190,6 +196,9 @@ func _load_from_data(data: Dictionary):
 	"""
 	Carga datos desde save file
 	"""
+	# Guardar data completa en save_data para acceso por otros sistemas
+	save_data = data.duplicate(true)
+	
 	if data.has("metadata"):
 		var meta = data["metadata"]
 		playtime_seconds = meta.get("playtime_seconds", 0.0)
@@ -206,12 +215,37 @@ func _load_from_data(data: Dictionary):
 
 	if data.has("emotional_log"):
 		emotional_log = data["emotional_log"]
+	
+	# Inicializar stats si no existe
+	if not save_data.has("stats"):
+		save_data["stats"] = {}
 
 func get_idle_time() -> float:
 	"""
 	Retorna tiempo desde último input (para Protocol47)
 	"""
 	return Time.get_unix_time_from_system() - last_input_time
+
+func get_pause_pattern() -> float:
+	"""
+	Retorna el patrón de pausa promedio del jugador (usado por NPCs como Silas)
+	Calcula el promedio de pausas en el log emocional
+	"""
+	if emotional_log.is_empty():
+		return 0.0
+	
+	var total_pause = 0.0
+	var pause_count = 0
+	
+	for entry in emotional_log:
+		if entry.has("avg_pause_duration"):
+			total_pause += entry["avg_pause_duration"]
+			pause_count += 1
+	
+	if pause_count == 0:
+		return get_idle_time() / 60.0  # Fallback: tiempo idle actual en minutos
+	
+	return total_pause / pause_count
 
 func log_emotional_pattern(avg_pause: float, exploration_ratio: float):
 	"""
@@ -225,3 +259,45 @@ func log_emotional_pattern(avg_pause: float, exploration_ratio: float):
 		"timestamp": Time.get_unix_time_from_system()
 	}
 	emotional_log.append(log_entry)
+
+# ============================================================================
+# API PÚBLICA - Funciones usadas por otros sistemas
+# ============================================================================
+
+func load_game() -> Dictionary:
+	"""
+	Carga y retorna los datos del juego guardados.
+	Usado por: SettingsMenu, MainMenu, Theme, AchievementManager, ExportManager
+	"""
+	_load_or_create_save()
+	return save_data
+
+func get_stat(stat_name: String, default: Variant = 0) -> Variant:
+	"""
+	Obtiene una estadística del jugador.
+	Usado por: AchievementManager para verificar progreso de logros
+	"""
+	if not save_data.has("stats"):
+		save_data["stats"] = {}
+	return save_data["stats"].get(stat_name, default)
+
+func increment_stat(stat_name: String, amount: int = 1):
+	"""
+	Incrementa una estadística del jugador.
+	Usado por: ExportManager, BlueHouse, Bridge, Main
+	"""
+	if not save_data.has("stats"):
+		save_data["stats"] = {}
+	
+	var current = save_data["stats"].get(stat_name, 0)
+	save_data["stats"][stat_name] = current + amount
+	
+	print("[PlayerDataManager] Stat '%s' incrementado: %d -> %d" % [stat_name, current, current + amount])
+
+func set_stat(stat_name: String, value: Variant):
+	"""
+	Establece el valor de una estadística.
+	"""
+	if not save_data.has("stats"):
+		save_data["stats"] = {}
+	save_data["stats"][stat_name] = value

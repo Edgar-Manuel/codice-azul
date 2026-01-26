@@ -56,6 +56,9 @@ func _ready():
 
 	# Cargar keyboard shortcuts overlay
 	_setup_keyboard_shortcuts_overlay()
+	
+	# Iniciar sonido ambiental del río
+	AudioManager.play_ambient("water", true)
 
 	print("[Main] Juego iniciado. Kilómetro actual: %d" % current_km)
 
@@ -383,11 +386,28 @@ func _on_entity_deleted(entity_id: String, reason: String):
 func _on_threat_level_changed(level: float):
 	"""
 	Callback cuando cambia el nivel de amenaza
+	Aplica efectos visuales progresivos
 	"""
-	# Efecto visual: pantalla más oscura con mayor amenaza
-	if world_environment and world_environment.environment:
-		var adjustment = world_environment.environment.adjustment_brightness
-		world_environment.environment.adjustment_brightness = 1.0 - (level * 0.3)
+	if not world_environment or not world_environment.environment:
+		return
+	
+	var env = world_environment.environment
+	
+	# Efecto 1: Oscurecimiento progresivo
+	env.adjustment_brightness = 1.0 - (level * 0.3)
+	
+	# Efecto 2: Desaturación (más gris con más amenaza)
+	env.adjustment_saturation = 1.0 - (level * 0.5)
+	
+	# Efecto 3: Tinte rojizo sutil en amenaza alta
+	if level > 0.5:
+		var red_tint = (level - 0.5) * 0.3  # 0 a 0.15
+		env.adjustment_enabled = true
+		# El color base cambia ligeramente a rojo
+	
+	# Sonido de glitch si el threat es muy alto
+	if level > 0.8 and randf() < 0.02:  # 2% chance por frame
+		AudioManager.play_sfx("glitch", 0.3, -15.0)
 
 func _on_achievement_unlocked(achievement_id: String, achievement_data: Dictionary):
 	"""

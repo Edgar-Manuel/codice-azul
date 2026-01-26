@@ -9,7 +9,7 @@ var pixelation_tween: Tween
 
 func _ready():
 	super._ready()
-	npc_id = "remy_reflection"
+	npc_id = "remy"
 	npc_name = "Remy"
 	dialogue_style = "echo"
 

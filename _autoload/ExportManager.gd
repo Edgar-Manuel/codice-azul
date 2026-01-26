@@ -34,7 +34,7 @@ func export_house_to_file(house: Node3D) -> Dictionary:
 	if not house:
 		return {"success": false, "error": "Casa inválida"}
 
-	var house_id = house.house_id if house.has("house_id") else "unknown"
+	var house_id = house.house_id if "house_id" in house else "unknown"
 
 	emit_signal("export_started", house_id)
 
@@ -96,20 +96,20 @@ func _collect_house_data(house: Node3D) -> Dictionary:
 	Recopila todos los datos relevantes de una casa
 	"""
 	var data = {
-		"house_id": house.house_id if house.has("house_id") else "unknown",
-		"kilometer": house.kilometer if house.has("kilometer") else 0,
+		"house_id": house.house_id if "house_id" in house else "unknown",
+		"kilometer": house.kilometer if "kilometer" in house else 0,
 		"position": {
 			"x": house.position.x,
 			"y": house.position.y,
 			"z": house.position.z
 		},
 		"color": {
-			"r": house.house_color.r if house.has("house_color") else 0.5,
-			"g": house.house_color.g if house.has("house_color") else 0.5,
-			"b": house.house_color.b if house.has("house_color") else 1.0
+			"r": house.house_color.r if "house_color" in house else 0.5,
+			"g": house.house_color.g if "house_color" in house else 0.5,
+			"b": house.house_color.b if "house_color" in house else 1.0
 		},
-		"is_golden": house.is_golden_flag if house.has("is_golden_flag") else false,
-		"discovery_time": house.discovery_time if house.has("discovery_time") else Time.get_unix_time_from_system(),
+		"is_golden": house.is_golden_flag if "is_golden_flag" in house else false,
+		"discovery_time": house.discovery_time if "discovery_time" in house else Time.get_unix_time_from_system(),
 		"player_seed": PlayerDataManager.player_seed.left(16),  # Hash parcial para verificación
 		"export_timestamp": Time.get_unix_time_from_system(),
 		"game_version": "0.5.0-alpha"
