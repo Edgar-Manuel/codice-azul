@@ -29,6 +29,12 @@ var override_attempts: int = 0
 var protocol_logs: Array = []
 const MAX_LOGS: int = 100
 
+# Control de spam/throttling
+var _last_logged_decile: int = -1
+var _schedule_cooldown: float = 0.0
+const SCHEDULE_INTERVAL: float = 5.0  # Intentar programar borrados cada 5s, no cada frame
+var _last_emitted_threat: float = -1.0
+
 func _ready():
 	print("[Protocol47] Sistema de degradación inicializado")
 	_log_protocol("INIT: Protocol47 v1.0 online")
@@ -42,21 +48,31 @@ func _process(delta):
 	# Incrementar amenaza basado en inactividad
 	if _player_is_idle():
 		threat_level += delta * idle_threat_increment
-		if int(threat_level * 100) % 10 == 0:  # Cada 10%
+		# Loguear solo una vez por cada tramo del 10% (antes spameaba cada frame)
+		var decile = int(threat_level * 10)
+		if decile != _last_logged_decile:
+			_last_logged_decile = decile
 			_log_protocol("ANÁLISIS: Inactividad detectada. Threat level: %.1f%%" % (threat_level * 100))
 	else:
 		threat_level -= delta * active_threat_decrement
+		_last_logged_decile = -1
 
 	threat_level = clamp(threat_level, 0.0, 1.0)
 
-	# Programar borrados cuando la amenaza es alta
-	if threat_level > 0.7:
+	# Programar borrados cuando la amenaza es alta (throttled: escanear
+	# todos los nodos del árbol cada frame era un cuello de botella)
+	_schedule_cooldown -= delta
+	if threat_level > 0.7 and _schedule_cooldown <= 0.0:
+		_schedule_cooldown = SCHEDULE_INTERVAL
 		_schedule_deletion()
 
 	# Procesar cola de borrado
 	_process_deletion_queue(delta)
 
-	emit_signal("threat_level_changed", threat_level)
+	# Emitir solo cuando el valor cambia de forma perceptible
+	if absf(threat_level - _last_emitted_threat) > 0.001:
+		_last_emitted_threat = threat_level
+		emit_signal("threat_level_changed", threat_level)
 
 func _player_is_idle() -> bool:
 	"""
@@ -208,7 +224,8 @@ func _execute_deletion(item: Dictionary):
 
 	if entity_found:
 		entities_deleted += 1
-		PlayerDataManager.houses_lost_to_47 += 1
+		if item["entity_type"] == "house":
+			PlayerDataManager.houses_lost_to_47 += 1
 		emit_signal("entity_deleted", item["entity_id"], item["reason"])
 		_log_protocol("DELETE_SUCCESS: %s eliminado" % item["entity_id"])
 	else:
@@ -233,8 +250,11 @@ func attempt_save(entity_id: String, action: String = "override") -> bool:
 		return false
 
 	# Calcular probabilidad de éxito
+	# IMPORTANTE: el RNG debe ser aleatorio real. Antes se sembraba con
+	# entity_id.hash(), lo que hacía el resultado determinista: si el
+	# override fallaba una vez para una entidad, fallaba SIEMPRE.
 	var rng = RandomNumberGenerator.new()
-	rng.seed = entity_id.hash()
+	rng.randomize()
 
 	# Probabilidad basada en "honestidad" y affinidad con el protocolo
 	# Menos affinidad = más fácil salvar

@@ -3,9 +3,9 @@ extends Node
 ## Ejecutar como escena para ver resultados en consola
 
 func _ready():
-	print("=" * 60)
+	print("=".repeat(60))
 	print("CODICE AZUL - TEST SUITE")
-	print("=" * 60)
+	print("=".repeat(60))
 	print("")
 	
 	var tests_passed = 0
@@ -65,8 +65,8 @@ func _ready():
 		tests_failed += 1
 		print("  ❌ FAILED")
 	
-	# Test 7: Theme
-	print("[TEST] Theme...")
+	# Test 7: UITheme
+	print("[TEST] UITheme...")
 	if _test_theme():
 		tests_passed += 1
 		print("  ✅ PASSED")
@@ -76,9 +76,9 @@ func _ready():
 	
 	# Resumen
 	print("")
-	print("=" * 60)
+	print("=".repeat(60))
 	print("RESULTADOS: %d passed, %d failed" % [tests_passed, tests_failed])
-	print("=" * 60)
+	print("=".repeat(60))
 	
 	if tests_failed == 0:
 		print("🎉 Todos los tests pasaron!")
@@ -240,29 +240,29 @@ func _test_export_manager() -> bool:
 func _test_theme() -> bool:
 	var success = true
 	
-	# Verificar que Theme existe (es autoload)
-	if not Theme:
-		print("    - Theme autoload no existe")
+	# Verificar que UITheme existe (es autoload)
+	if not UITheme:
+		print("    - UITheme autoload no existe")
 		return false
 	
 	# Verificar get_color
-	var color = Theme.get_color("primary_blue")
+	var color = UITheme.get_color("primary_blue")
 	if not color is Color:
 		print("    - get_color() no retorna Color")
 		success = false
 	
 	# Verificar high contrast toggle
-	var initial = Theme.is_high_contrast()
-	Theme.set_high_contrast(true)
-	if not Theme.is_high_contrast():
+	var initial = UITheme.is_high_contrast()
+	UITheme.set_high_contrast(true)
+	if not UITheme.is_high_contrast():
 		print("    - set_high_contrast(true) no funciona")
 		success = false
-	Theme.set_high_contrast(false)
-	if Theme.is_high_contrast():
+	UITheme.set_high_contrast(false)
+	if UITheme.is_high_contrast():
 		print("    - set_high_contrast(false) no funciona")
 		success = false
 	
 	# Restaurar valor inicial
-	Theme.set_high_contrast(initial)
+	UITheme.set_high_contrast(initial)
 	
 	return success

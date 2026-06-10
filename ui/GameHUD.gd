@@ -49,6 +49,8 @@ func _on_biome_changed(biome_name: String, km: int):
 	# Mostrar hint temporal
 	_show_hint("Entraste a: %s" % biome_name, 3.0)
 
+var _hint_tween: Tween = null
+
 func _show_hint(text: String, duration: float = 2.0):
 	"""
 	Muestra un hint temporal
@@ -56,9 +58,14 @@ func _show_hint(text: String, duration: float = 2.0):
 	hint_label.text = text
 	hint_label.modulate.a = 1.0
 
-	var tween = create_tween()
-	tween.tween_interval(duration)
-	tween.tween_property(hint_label, "modulate:a", 0.0, 0.5)
+	# Matar el tween anterior: si llegaban dos hints seguidos, el fade
+	# del primero seguía activo y hacía parpadear el segundo
+	if _hint_tween and _hint_tween.is_valid():
+		_hint_tween.kill()
+
+	_hint_tween = create_tween()
+	_hint_tween.tween_interval(duration)
+	_hint_tween.tween_property(hint_label, "modulate:a", 0.0, 0.5)
 
 func show_notification(text: String, duration: float = 2.0):
 	"""

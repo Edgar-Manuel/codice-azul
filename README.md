@@ -2,9 +2,9 @@
 
 **Un juego para enviarte cartas a ti mismo**
 
-![Version](https://img.shields.io/badge/version-0.1.0--prealpha-blue)
+![Version](https://img.shields.io/badge/version-0.2.0--beta-blue)
 ![Engine](https://img.shields.io/badge/engine-Godot%204.2-478cbf)
-![Status](https://img.shields.io/badge/status-Pre--Alpha-orange)
+![Status](https://img.shields.io/badge/status-Beta-green)
 
 ---
 
@@ -25,8 +25,14 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 ## 🎮 Estado del Desarrollo
 
-**Versión Actual**: 1.0.0-rc1 (Release Candidate 1)
-**Progreso**: 8/8 Milestones Completados (100%) ✅
+**Versión Actual**: 0.2.0-beta
+**Estado**: Jugable y validado en Godot 4.2.2 (0 errores de compilación, TestSuite 7/7) ✅
+
+> **Junio 2026 — Auditoría completa**: el proyecto fue auditado y reparado de arriba
+> abajo. 21 bugs críticos corregidos (el juego no compilaba ni cargaba), sistema de
+> diálogos visible añadido, input map real (WASD), persistencia de partidas reparada
+> y optimizaciones de rendimiento. Ver **`AUDITORIA.md`** para el diagnóstico
+> completo, la lista priorizada de problemas y el roadmap hacia la versión 2.0.
 
 ### ✅ Implementado (Milestone 1 - Completado)
 
@@ -324,7 +330,7 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
   - 11 TODOs catalogados
 
 #### Theme System & Accessibility
-- ✅ **Theme.gd autoload centralizado**
+- ✅ **UITheme.gd autoload centralizado**
   - 16 colores en paleta normal
   - 16 colores en paleta High Contrast (WCAG AAA)
   - API get_color() con shortcuts
@@ -461,7 +467,7 @@ res://
 │   ├── AchievementManager.gd  # Sistema de logros
 │   └── ExportManager.gd       # Sistema de exportación/importación
 ├── core/
-│   ├── Theme.gd               # Sistema centralizado de temas/colores
+│   ├── UITheme.gd             # Sistema centralizado de temas/colores
 │   └── systems/
 │       ├── LetterSystem.gd    # Sistema de cartas (100+ templates)
 │       └── SpecialEvents.gd   # Sistema de eventos especiales

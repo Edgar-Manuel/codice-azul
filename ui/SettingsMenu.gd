@@ -161,10 +161,9 @@ func _apply_accessibility_settings():
 	var text_size = current_settings.get("text_size", 1.0)
 	text_size_label.text = "%d%%" % (text_size * 100)
 
-	# High contrast - Aplicar a través del Theme system
+	# High contrast - Aplicar a través del sistema UITheme
 	var high_contrast = current_settings.get("high_contrast", false)
-	if Theme:
-		Theme.set_high_contrast(high_contrast)
+	UITheme.set_high_contrast(high_contrast)
 
 func _on_master_volume_changed(value: float):
 	"""

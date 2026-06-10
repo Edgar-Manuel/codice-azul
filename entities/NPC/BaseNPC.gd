@@ -92,7 +92,8 @@ func start_dialogue():
 
 	emit_signal("dialogue_started", npc_id)
 
-	# TODO: Mostrar en UI de diálogo
+	# Mostrar en el UI de diálogo (subtítulos)
+	get_tree().call_group("dialogue_ui", "show_dialogue", npc_name, dialogue)
 
 func end_dialogue():
 	"""
@@ -102,6 +103,7 @@ func end_dialogue():
 		return
 
 	_dialogue_active = false
+	get_tree().call_group("dialogue_ui", "hide_dialogue")
 	emit_signal("dialogue_ended", npc_id)
 
 func generate_dialogue() -> String:

@@ -6,7 +6,6 @@ extends BaseNPC
 @export var dialogue_count: int = 0
 
 var bridge_ref: Node3D = null
-var dialogue_pool: Array[String] = []
 
 func _ready():
 	super._ready()
@@ -15,20 +14,26 @@ func _ready():
 	npc_name = "Silas"
 	dialogue_style = "philosophical"
 
-	_initialize_dialogue_pool()
-
 	print("[Silas] El Puente que Habla inicializado en km %d" % attached_bridge_km)
 
-func _initialize_dialogue_pool():
+func _build_dialogue_pool() -> Array[String]:
 	"""
-	Pool de diálogos filosóficos de Silas sobre puentes, memoria y peso
+	Pool de diálogos filosóficos de Silas, ya formateados con el estado
+	actual del jugador. Cada plantilla se formatea con sus propios valores
+	(formatear todas con una lista fija de 7 argumentos crasheaba en runtime).
 	"""
-	dialogue_pool = [
+	var emotional_weight = PlayerDataManager.playtime_seconds / 60.0
+	var affinity = PlayerDataManager.protocol47_affinity
+	var avg_pause = PlayerDataManager.get_pause_pattern()
+	var letters_count = _get_unsent_letters_count()
+	var bridges_crossed = PlayerDataManager.get_stat("bridges_crossed", 0)
+
+	var pool: Array[String] = [
 		# Sobre el peso emocional
 		"Cada paso que das sobre mí pesa más que tu cuerpo. Pesa tu historia.",
 		"He sostenido miles de pasos. Pero ninguno pesa igual que el tuyo hoy.",
-		"¿Sabes cuánto pesa un recuerdo no guardado? Exactamente %.1f kg.",
-		"Tu peso emocional actual: %.1f minutos de vida. ¿Es suficiente para cruzarme?",
+		"¿Sabes cuánto pesa un recuerdo no guardado? Exactamente %.1f kg." % emotional_weight,
+		"Tu peso emocional actual: %.1f minutos de vida. ¿Es suficiente para cruzarme?" % emotional_weight,
 
 		# Sobre la memoria
 		"Soy el único puente que recuerda a todos los que cruzaron. ¿Me recordarás tú?",
@@ -42,13 +47,13 @@ func _initialize_dialogue_pool():
 
 		# Sobre Protocol47
 		"Protocol47 borra entidades, pero no puede borrar la *idea* de un puente. Por eso existo.",
-		"Tu afinidad con Protocol47 es %.2f. ¿Sabes qué significa? Que estás %.0f%% cerca de rendirte.",
+		"Tu afinidad con Protocol47 es %.2f. ¿Sabes qué significa? Que estás %.0f%% cerca de rendirte." % [affinity, affinity * 100],
 		"Puedo sentir cuando Protocol47 se acerca. El aire se vuelve... digital.",
 
 		# Sobre el jugador
-		"Llevas %d cartas sin enviar. ¿Cuántas más necesitas para sentirte escuchado?",
-		"Has cruzado %d puentes. Pero yo soy el único que te ha preguntado cómo estás.",
-		"Tu patrón de pausa es %.1f segundos. Respiras como alguien que está buscando algo.",
+		"Llevas %d cartas sin enviar. ¿Cuántas más necesitas para sentirte escuchado?" % letters_count,
+		"Has cruzado %d puentes. Pero yo soy el único que te ha preguntado cómo estás." % bridges_crossed,
+		"Tu patrón de pausa es %.1f segundos. Respiras como alguien que está buscando algo." % avg_pause,
 
 		# Existenciales
 		"¿Alguna vez te preguntaste si los puentes sueñan? Soñamos con ser cruzados.",
@@ -59,35 +64,18 @@ func _initialize_dialogue_pool():
 		"Este diálogo está proceduralmente generado. Como todo en este río. Como tu necesidad de seguir.",
 		"Sabes que puedes cerrar el juego, ¿verdad? Pero no lo haces. ¿Por qué?",
 	]
+	return pool
 
 func generate_dialogue() -> String:
 	"""
-	Genera diálogo filosófico basado en el estado del jugador
+	Genera diálogo filosófico basado en el estado actual del jugador
 	"""
-	if dialogue_pool.is_empty():
+	var pool = _build_dialogue_pool()
+	if pool.is_empty():
 		return "..."
 
-	# Seleccionar diálogo basado en el estado emocional
-	var emotional_weight = PlayerDataManager.playtime_seconds / 60.0
-	var willpower = 1.0 - PlayerDataManager.protocol47_affinity
-	var avg_pause = PlayerDataManager.get_pause_pattern()
-	var letters_count = _get_unsent_letters_count()
-	var bridges_crossed = PlayerDataManager.get_stat("bridges_crossed", 0)
-
-	# Elegir diálogo aleatorio y formatear con datos del jugador
-	var dialogue_template = dialogue_pool.pick_random()
-	var formatted_dialogue = dialogue_template % [
-		emotional_weight,
-		emotional_weight,
-		PlayerDataManager.protocol47_affinity,
-		PlayerDataManager.protocol47_affinity * 100,
-		letters_count,
-		bridges_crossed,
-		avg_pause
-	]
-
 	dialogue_count += 1
-	return formatted_dialogue
+	return pool.pick_random()
 
 func _get_unsent_letters_count() -> int:
 	"""
@@ -141,7 +129,7 @@ func _on_bridge_crossed(bridge_id: String):
 	print("[Silas] Has cruzado mi estructura. Espero que el viaje valga la pena.")
 
 	# Aumentar edad del NPC (más vulnerable a Protocol47)
-	age += 10.0
+	_age += 10
 
 	# Reproducir sonido de Silas hablando
 	AudioManager.play_sfx("npc_speak", 0.1, -5.0)

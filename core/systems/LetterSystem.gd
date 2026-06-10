@@ -1,3 +1,4 @@
+class_name LetterSystem
 extends Node
 ## LetterSystem - Sistema de Generación de Cartas Poéticas
 ## Genera cartas basadas en acciones del jugador
@@ -5,8 +6,6 @@ extends Node
 
 signal letter_created(letter: Dictionary)
 signal letter_delivered(letter_id: String, recipient: String)
-
-class_name LetterSystem
 
 # Cache volátil de cartas (se pierde al cerrar)
 var _volatile_cache: Array = []
@@ -239,8 +238,10 @@ func _generate_content(action: Dictionary) -> String:
 	var templates = LETTER_TEMPLATES.get(action_type, LETTER_TEMPLATES["generic"])
 
 	# Seleccionar plantilla basada en hash (determinista)
-	var seed = action.get("timestamp", Time.get_unix_time_from_system())
-	var template = templates[seed % templates.size()]
+	# int() necesario: el timestamp es float y 'float % int' es un error
+	# de runtime que rompía la generación de TODAS las cartas
+	var template_seed = int(action.get("timestamp", Time.get_unix_time_from_system()))
+	var template = templates[template_seed % templates.size()]
 
 	# Reemplazar variables básicas
 	var content = template

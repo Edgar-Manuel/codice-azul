@@ -123,10 +123,18 @@ func _on_print_pressed():
 
 	_close_letter()
 
+var _is_closing: bool = false
+
 func _close_letter():
 	"""
 	Cierra la carta con animación
 	"""
+	# Evitar cierres duplicados (ESC + botón podían disparar dos
+	# animaciones y emitir letter_closed dos veces)
+	if _is_closing:
+		return
+	_is_closing = true
+
 	# Sonido de cerrar carta
 	AudioManager.play_ui_sound("letter_close")
 
@@ -140,6 +148,7 @@ func _on_close_finished():
 	"""
 	hide()
 	is_showing = false
+	_is_closing = false
 
 	emit_signal("letter_closed", current_letter.get("id", ""))
 

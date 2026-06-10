@@ -36,8 +36,8 @@ func _physics_process(delta):
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	# Movimiento
-	var input_dir = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	# Movimiento (acciones propias: WASD + flechas; ui_* solo mapea flechas)
+	var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
 	if direction:
@@ -58,8 +58,8 @@ func _physics_process(delta):
 			footstep_timer = 0.0
 			_play_footstep()
 
-	# Actualizar kilómetro actual en PlayerDataManager
-	PlayerDataManager.current_km = int(position.z / 10.0)
+	# Actualizar kilómetro actual en PlayerDataManager (nunca negativo)
+	PlayerDataManager.current_km = maxi(0, int(position.z / 10.0))
 
 func _play_footstep():
 	"""

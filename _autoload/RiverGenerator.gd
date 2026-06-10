@@ -23,7 +23,9 @@ const MAGIC_NUMBERS = {
 }
 
 # Cache de secciones generadas (volátil, solo en RAM)
+# Limitado: sin tope crecía indefinidamente durante sesiones largas
 var _section_cache: Dictionary = {}
+const MAX_CACHED_SECTIONS: int = 64
 var _current_biome: Dictionary = BIOMES[0]
 
 func _ready():
@@ -56,7 +58,17 @@ func generate_river_section(km: int) -> Dictionary:
 		"importance": importance
 	}
 
-	# Guardar en cache
+	# Guardar en cache, expulsando las secciones más lejanas si está lleno
+	# (la generación es determinista por semilla, así que regenerar es barato)
+	if _section_cache.size() >= MAX_CACHED_SECTIONS:
+		var farthest_km: int = km
+		var max_distance: int = -1
+		for cached_km in _section_cache.keys():
+			var distance = absi(cached_km - km)
+			if distance > max_distance:
+				max_distance = distance
+				farthest_km = cached_km
+		_section_cache.erase(farthest_km)
 	_section_cache[km] = section
 
 	# Emitir señales
