@@ -304,8 +304,14 @@ func get_achievement_progress(achievement_id: String) -> float:
 			current_value = PlayerDataManager.playtime_seconds / 60.0
 		"houses_printed":
 			current_value = PlayerDataManager.get_stat("houses_printed", 0)
+		"special_kms_found":
+			current_value = PlayerDataManager.get_stat("special_kms_found", 0)
 		_:
+			# Condiciones no numéricas (npcs_met, special_time): sin progreso parcial
 			return 0.0
+
+	if float(condition_value) <= 0.0:
+		return 0.0
 
 	return min(current_value / float(condition_value), 1.0)
 

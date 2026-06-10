@@ -1,5 +1,8 @@
 extends Node
-## Theme - Sistema centralizado de colores y temas
+## UITheme - Sistema centralizado de colores y temas
+## NOTA: Registrado como autoload "UITheme" (no "Theme") para evitar
+## la colisión con la clase nativa Theme de Godot, que tiene prioridad
+## de resolución y rompía las llamadas al singleton.
 
 # Paleta de colores principal
 const COLORS = {

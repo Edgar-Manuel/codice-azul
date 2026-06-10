@@ -15,7 +15,7 @@ signal player_on_bridge(bridge_id: String)
 @export var has_dialogue: bool = false
 
 var is_crossed: bool = false
-var player_on_bridge: bool = false
+var is_player_on_bridge: bool = false
 var current_weight: float = 0.0
 
 @onready var mesh_instance: MeshInstance3D = $MeshInstance3D
@@ -83,7 +83,7 @@ func initialize(data: Dictionary):
 	bridge_name = data.get("name", "Puente Sin Nombre")
 	weight_limit = data.get("weight_limit", 100.0)
 	is_crossed = data.get("crossed", false)
-	kilometer = data.get("position", Vector3.ZERO).z / 10.0
+	kilometer = int(data.get("position", Vector3.ZERO).z / 10.0)
 	has_dialogue = data.get("has_dialogue", false)
 
 	# Posicionar en el mundo
@@ -156,7 +156,7 @@ func _on_body_entered(body):
 	Detecta cuando el jugador entra al puente
 	"""
 	if body.is_in_group("player"):
-		player_on_bridge = true
+		is_player_on_bridge = true
 		emit_signal("player_on_bridge", bridge_id)
 		print("[Bridge] Jugador sobre puente %s" % bridge_id)
 
@@ -168,7 +168,7 @@ func _on_body_exited(body):
 	Detecta cuando el jugador sale del puente
 	"""
 	if body.is_in_group("player"):
-		player_on_bridge = false
+		is_player_on_bridge = false
 		current_weight = 0.0
 
 func get_bridge_id() -> String:

@@ -78,16 +78,14 @@ Pero escribieron para alguien. Quizá para ti.
 
 func on_player_proximity():
 	"""
-	Cuando el jugador se acerca, ofrecer cartas
+	Cuando el jugador se acerca, ofrecer cartas.
+	Mara solo habla si el jugador viene de una pausa larga; el filtro
+	debe aplicarse ANTES de iniciar el diálogo.
 	"""
-	super.on_player_proximity()
-
-	# Verificar si el jugador está en pausa larga
 	if PlayerDataManager.get_idle_time() < pause_threshold:
 		return
 
-	# Mostrar diálogo
-	start_dialogue()
+	super.on_player_proximity()
 
 func give_letter_to_player() -> Dictionary:
 	"""
@@ -159,8 +157,8 @@ func _input(event):
 	if distance > 5.0:
 		return
 
-	# E para recibir carta
-	if event is InputEventKey and event.pressed and event.keycode == KEY_E:
+	# E para recibir carta (acción remapeable)
+	if event.is_action_pressed("interact"):
 		give_letter_to_player()
 
 # Función estática para spawning dinámico

@@ -234,18 +234,21 @@ func _unload_river_section(km: int):
 
 	loaded_sections.erase(km)
 
-func _process(_delta):
-	# Actualizar kilómetro basado en posición del jugador
-	if player:
-		current_km = int(player.position.z / 10.0)
+# Acumulador para detección de casa cercana (10 Hz en vez de cada frame)
+var _house_detect_accumulator: float = 0.0
+const HOUSE_DETECT_INTERVAL: float = 0.1
 
-		# Detectar eventos especiales cuando cambia el kilómetro
-		if current_km != last_checked_km:
-			_check_special_events(current_km)
-			last_checked_km = current_km
+func _process(delta):
+	if not player:
+		return
 
-		# Detectar casa más cercana al jugador
-		_detect_nearby_house()
+	# Actualizar kilómetro basado en posición del jugador (nunca negativo)
+	current_km = maxi(0, int(player.position.z / 10.0))
+
+	# Carga/descarga de secciones y eventos solo al cambiar de kilómetro
+	# (antes se ejecutaba en cada frame, 60 veces por segundo)
+	if current_km != last_checked_km:
+		_check_special_events(current_km)
 
 		# Cargar secciones adelante
 		for km in range(current_km, current_km + render_distance_km):
@@ -255,6 +258,14 @@ func _process(_delta):
 		for km in loaded_sections.keys():
 			if km < current_km - cleanup_distance_km:
 				_unload_river_section(km)
+
+		last_checked_km = current_km
+
+	# Detectar casa más cercana al jugador (throttled a 10 Hz)
+	_house_detect_accumulator += delta
+	if _house_detect_accumulator >= HOUSE_DETECT_INTERVAL:
+		_house_detect_accumulator = 0.0
+		_detect_nearby_house()
 
 func _detect_nearby_house():
 	"""
@@ -375,10 +386,8 @@ func _on_entity_deleted(entity_id: String, reason: String):
 		deletion_effect.position = entity_position
 		add_child(deletion_effect)
 		deletion_effect.emitting = true
-		# Auto-cleanup after effect finishes
-		await get_tree().create_timer(2.0).timeout
-		if is_instance_valid(deletion_effect):
-			deletion_effect.queue_free()
+		# Auto-cleanup sin bloquear este callback con await
+		get_tree().create_timer(2.0).timeout.connect(deletion_effect.queue_free)
 
 	# Generar carta de Protocol47
 	letter_system.create_protocol47_letter(entity_id, reason)
@@ -392,21 +401,18 @@ func _on_threat_level_changed(level: float):
 		return
 	
 	var env = world_environment.environment
-	
+
+	# Los ajustes de color requieren adjustment_enabled activo
+	env.adjustment_enabled = true
+
 	# Efecto 1: Oscurecimiento progresivo
 	env.adjustment_brightness = 1.0 - (level * 0.3)
-	
+
 	# Efecto 2: Desaturación (más gris con más amenaza)
 	env.adjustment_saturation = 1.0 - (level * 0.5)
-	
-	# Efecto 3: Tinte rojizo sutil en amenaza alta
-	if level > 0.5:
-		var red_tint = (level - 0.5) * 0.3  # 0 a 0.15
-		env.adjustment_enabled = true
-		# El color base cambia ligeramente a rojo
-	
-	# Sonido de glitch si el threat es muy alto
-	if level > 0.8 and randf() < 0.02:  # 2% chance por frame
+
+	# Sonido de glitch ocasional si la amenaza es muy alta
+	if level > 0.8 and randf() < 0.02:
 		AudioManager.play_sfx("glitch", 0.3, -15.0)
 
 func _on_achievement_unlocked(achievement_id: String, achievement_data: Dictionary):
@@ -427,17 +433,17 @@ func _on_achievement_unlocked(achievement_id: String, achievement_data: Dictiona
 		]
 		hud.show_notification(message, 7.0)
 
-	# Reproducir sonido de achievement
-	AudioManager.play_ui_sound("button_click", 0.0, 5.0)  # Placeholder
+	# Reproducir sonido de achievement (+5 dB, sin variación de pitch)
+	AudioManager.play_ui_sound("button_click", 5.0, 0.0)  # Placeholder
 
 func _input(event):
 	# Imprimir casa cercana con "P"
-	if event is InputEventKey and event.pressed and event.keycode == KEY_P:
+	if event.is_action_pressed("print_house"):
 		if nearby_house:
 			_try_export_house(nearby_house)
 
 	# Abrir diálogo de importación con "I"
-	if event is InputEventKey and event.pressed and event.keycode == KEY_I:
+	if event.is_action_pressed("import_house"):
 		if import_dialog:
 			print("[Main] Abriendo diálogo de importación")
 			import_dialog.show_dialog()
@@ -462,7 +468,7 @@ func _input(event):
 			"timestamp": Time.get_unix_time_from_system()
 		}
 		var letter = letter_system.register_action(action)
-		print("[Main] Carta generada: %s" % letter["content"])
+		print("[Main] Carta generada: %s" % letter.get("content", "(sin contenido)"))
 
 func _try_export_house(house: Node3D):
 	"""

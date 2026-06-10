@@ -45,12 +45,30 @@ func _ready():
 func _process(delta):
 	playtime_seconds += delta
 
+const SEED_FILE_PATH = "user://player_seed"
+
 func _generate_anonymous_seed():
 	"""
-	Genera un ID único ANÓNIMO usando hash irreversible
-	NUNCA contiene datos personales
+	Genera (o recupera) un ID único ANÓNIMO usando hash irreversible.
+	NUNCA contiene datos personales.
+	CRÍTICO: la semilla debe persistir entre sesiones — antes se regeneraba
+	con timestamp+salt en cada arranque, lo que creaba un archivo de guardado
+	nuevo cada vez y hacía imposible cargar partidas anteriores.
 	"""
-	# Obtener identificador único del hardware (hash, no PII)
+	session_id = str(randi() % 999999).pad_zeros(6)
+
+	# Reutilizar semilla persistida si existe
+	if FileAccess.file_exists(SEED_FILE_PATH):
+		var seed_file = FileAccess.open(SEED_FILE_PATH, FileAccess.READ)
+		if seed_file:
+			var stored = seed_file.get_as_text().strip_edges()
+			seed_file.close()
+			if stored.length() == 64:  # SHA256 hex válido
+				player_seed = stored
+				print("[PlayerDataManager] Semilla recuperada: %s..." % player_seed.left(16))
+				return
+
+	# Primera ejecución: generar y persistir
 	var hardware_id = OS.get_unique_id()
 	var timestamp = Time.get_unix_time_from_system()
 	var random_salt = randi()
@@ -58,7 +76,11 @@ func _generate_anonymous_seed():
 	# SHA256 -> irreversible
 	var raw_string = "%s_%s_%s" % [hardware_id, timestamp, random_salt]
 	player_seed = raw_string.sha256_text()
-	session_id = str(randi() % 999999).pad_zeros(6)
+
+	var seed_file = FileAccess.open(SEED_FILE_PATH, FileAccess.WRITE)
+	if seed_file:
+		seed_file.store_string(player_seed)
+		seed_file.close()
 
 	# Solo mostrar primeros 16 caracteres por seguridad
 	print("[PlayerDataManager] Semilla generada: %s..." % player_seed.left(16))
@@ -266,10 +288,11 @@ func log_emotional_pattern(avg_pause: float, exploration_ratio: float):
 
 func load_game() -> Dictionary:
 	"""
-	Carga y retorna los datos del juego guardados.
-	Usado por: SettingsMenu, MainMenu, Theme, AchievementManager, ExportManager
+	Retorna los datos del juego guardados (ya cargados en _ready()).
+	Usado por: SettingsMenu, MainMenu, UITheme, AchievementManager, ExportManager
+	NOTA: no relee el disco — hacerlo pisaba los stats modificados en memoria
+	que aún no se habían guardado.
 	"""
-	_load_or_create_save()
 	return save_data
 
 func get_stat(stat_name: String, default: Variant = 0) -> Variant:

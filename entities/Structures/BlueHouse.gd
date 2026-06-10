@@ -87,8 +87,8 @@ func initialize(data: Dictionary):
 	is_golden_flag = data.get("is_golden", false)
 	house_content = data.get("contains", "Vacío")
 	importance = data.get("importance", 0.5)
-	kilometer = data.get("position", Vector3.ZERO).z / 10.0  # Conversión
-	discovery_time = Time.get_unix_time_from_system()  # Timestamp actual
+	kilometer = int(data.get("position", Vector3.ZERO).z / 10.0)  # Conversión
+	discovery_time = int(Time.get_unix_time_from_system())  # Timestamp actual
 
 	# Verificar si es una casa exportada/importada
 	if ExportManager.is_house_exported(house_id):
@@ -195,13 +195,6 @@ func _play_discovery_animation():
 	"""
 	Reproduce una animación de descubrimiento con efecto de pulse
 	"""
-	# Obtener el MeshInstance3D (asumir que es el primer hijo)
-	var mesh_instance = null
-	for child in get_children():
-		if child is MeshInstance3D:
-			mesh_instance = child
-			break
-
 	if not mesh_instance:
 		return
 
@@ -270,10 +263,9 @@ func _spawn_discovery_particles():
 
 	add_child(particles)
 
-	# Autodestruir después de 2 segundos
-	await get_tree().create_timer(2.0).timeout
-	if is_instance_valid(particles):
-		particles.queue_free()
+	# Autodestruir después de 2 segundos (sin await: si la casa se libera
+	# durante la espera, el await quedaba colgado de un objeto muerto)
+	get_tree().create_timer(2.0).timeout.connect(particles.queue_free)
 
 func _on_body_entered(body):
 	"""

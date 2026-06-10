@@ -220,8 +220,11 @@ func stop_music(fade_out: bool = true):
 
 func play_sfx(sfx_name: String, pitch_variation: float = 0.0, volume_db: float = 0.0):
 	"""
-	Reproduce un efecto de sonido
+	Reproduce un efecto de sonido.
+	pitch_variation se acota a [0, 0.5]: varios llamadores pasaban valores
+	de 1.5-3.0 que producían pitch <= 0 (inválido) o sonidos absurdos.
 	"""
+	pitch_variation = clampf(pitch_variation, 0.0, 0.5)
 	var sfx_path = sfx_library.get(sfx_name, "")
 	if sfx_path.is_empty():
 		print("[AudioManager] SFX no encontrado en biblioteca: %s" % sfx_name)
@@ -241,7 +244,9 @@ func play_sfx(sfx_name: String, pitch_variation: float = 0.0, volume_db: float =
 		if audio_stream:
 			player.stream = audio_stream
 			player.volume_db = volume_db
-			player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+			# Clamp: con variaciones grandes el pitch podía ser <= 0,
+			# lo que es inválido para el motor de audio
+			player.pitch_scale = maxf(0.1, 1.0 + randf_range(-pitch_variation, pitch_variation))
 			player.play()
 		else:
 			print("[AudioManager] Error al cargar SFX: %s" % sfx_path)

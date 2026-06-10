@@ -1,10 +1,9 @@
+class_name SpecialEvents
 extends Node
 ## SpecialEvents - Sistema de Eventos Especiales
 ## Detecta y genera eventos en kilómetros importantes
 
 signal special_event_triggered(event_type: String, km: int, data: Dictionary)
-
-class_name SpecialEvents
 
 # Fibonacci sequence cache (up to km 1000)
 const FIBONACCI_SEQUENCE = [

@@ -5,7 +5,9 @@ shader_type spatial;
 
 uniform float pixelation_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float pixel_size : hint_range(1.0, 50.0) = 10.0;
-uniform sampler2D albedo_texture : source_color;
+// hint_default_white: sin textura asignada, el color resultante es base_color
+// (antes se muestreaba un sampler sin asignar, con resultado indefinido)
+uniform sampler2D albedo_texture : source_color, hint_default_white;
 uniform vec4 base_color : source_color = vec4(0.5, 0.5, 0.8, 1.0);
 
 varying vec2 vertex_uv;
@@ -27,10 +29,10 @@ void fragment() {
 		uv = mix(uv, pixelated_uv, pixelation_amount);
 	}
 
-	// Muestrear textura
-	vec4 tex_color = texture(albedo_texture, uv);
+	// Muestrear textura (blanca por defecto) modulada por el color base
+	vec4 tex_color = texture(albedo_texture, uv) * base_color;
 
-	// Mezclar con color base
+	// Intensificar el color base con la pixelación
 	vec4 final_color = mix(tex_color, base_color, pixelation_amount * 0.5);
 
 	// Output
