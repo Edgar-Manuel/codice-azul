@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://ma1n5cene47"]
+[gd_scene load_steps=14 format=3 uid="uid://ma1n5cene47"]
 
 [ext_resource type="Script" path="res://scenes/Main.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://play3r47" path="res://entities/Player/Player.tscn" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://exp0rtd1alog" path="res://ui/ExportDialog.tscn" id="7"]
 [ext_resource type="PackedScene" uid="uid://1mp0rtd1alog" path="res://ui/ImportDialog.tscn" id="8"]
 [ext_resource type="PackedScene" uid="uid://pr1vacyc0nsent" path="res://ui/PrivacyConsentDialog.tscn" id="9"]
+[ext_resource type="PackedScene" uid="uid://d1alogueu147" path="res://ui/DialogueUI.tscn" id="10"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -74,6 +75,8 @@ material = SubResource("StandardMaterial3D_river")
 [node name="GameHUD" parent="CanvasLayer" instance=ExtResource("3")]
 
 [node name="TerminalWindow" parent="CanvasLayer" instance=ExtResource("4")]
+
+[node name="DialogueUI" parent="CanvasLayer" instance=ExtResource("10")]
 
 [node name="LetterUI" parent="CanvasLayer" groups=["letter_ui"] instance=ExtResource("5")]
 

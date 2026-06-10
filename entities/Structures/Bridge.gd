@@ -149,7 +149,8 @@ func _speak_silas():
 
 	print("[Silas] %s" % dialogue)
 
-	# TODO: Mostrar en UI de diálogo
+	# Mostrar en el UI de diálogo (subtítulos)
+	get_tree().call_group("dialogue_ui", "show_dialogue", "Silas, el Puente", dialogue)
 
 func _on_body_entered(body):
 	"""

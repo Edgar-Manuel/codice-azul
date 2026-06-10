@@ -284,6 +284,14 @@ func _detect_nearby_house():
 					closest_dist = dist
 					closest_house = house
 
+	# Avisar al jugador cuando entra en rango de una casa nueva
+	# (antes no había ninguna pista de que P imprimía la casa cercana)
+	if closest_house != nearby_house and closest_house != null:
+		if not closest_house.is_printed():
+			var hud = get_node_or_null("CanvasLayer/GameHUD")
+			if hud and hud.has_method("show_notification"):
+				hud.show_notification("Pulsa P para imprimir esta casa (inmune a Protocol47)", 3.0)
+
 	nearby_house = closest_house
 
 func _check_special_events(km: int):

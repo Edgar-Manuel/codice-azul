@@ -19,6 +19,7 @@ var emotional_log: Array = []
 var current_km: int = 0
 var playtime_seconds: float = 0.0
 var days_since_first_launch: int = 0
+var first_launch_unix: int = 0  # Para calcular days_since_first_launch
 var protocol47_affinity: float = 0.0  # 0.0 = pacífico, 1.0 = agresivo
 
 # Performance: cache del seed actual
@@ -162,6 +163,7 @@ func save_game():
 		"seed": player_seed,
 		"playtime_seconds": playtime_seconds,
 		"days_since_first_launch": days_since_first_launch,
+		"first_launch_unix": first_launch_unix,
 		"protocol47_affinity": protocol47_affinity,
 		"last_save_timestamp": Time.get_unix_time_from_system()
 	}
@@ -213,6 +215,7 @@ func _load_or_create_save():
 	else:
 		print("[PlayerDataManager] Nueva partida iniciada")
 		days_since_first_launch = 0
+		first_launch_unix = int(Time.get_unix_time_from_system())
 
 func _load_from_data(data: Dictionary):
 	"""
@@ -224,8 +227,12 @@ func _load_from_data(data: Dictionary):
 	if data.has("metadata"):
 		var meta = data["metadata"]
 		playtime_seconds = meta.get("playtime_seconds", 0.0)
-		days_since_first_launch = meta.get("days_since_first_launch", 0)
 		protocol47_affinity = meta.get("protocol47_affinity", 0.0)
+		# days_since_first_launch se calcula desde la fecha real del primer
+		# arranque (antes se guardaba pero nunca se incrementaba: siempre 0)
+		var now = int(Time.get_unix_time_from_system())
+		first_launch_unix = int(meta.get("first_launch_unix", now))
+		days_since_first_launch = maxi(0, int((now - first_launch_unix) / 86400.0))
 
 	if data.has("river_state"):
 		var river = data["river_state"]
