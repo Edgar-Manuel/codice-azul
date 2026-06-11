@@ -641,8 +641,8 @@ tendrá la última versión antes de descargarla.
 
 ### Paso 1 — Descargar Godot (el motor del juego)
 
-1. Ve a **https://godotengine.org/download** y descarga **Godot 4.2.2** (o
-   cualquier 4.2.x) para tu sistema operativo (Windows/Mac/Linux).
+1. Ve a **https://godotengine.org/download** y descarga **Godot 4.2 o superior**
+   (probado en 4.2.2 y 4.6.3) para tu sistema operativo (Windows/Mac/Linux).
 2. ⚠️ Descarga la versión **estándar**, NO la que dice **".NET"**.
 3. No hay instalador: es un único ejecutable. Descomprime el ZIP y guarda el
    ejecutable donde quieras (por ejemplo, en el Escritorio).
@@ -683,6 +683,7 @@ cd codice-azul
 | Problema | Solución |
 |---|---|
 | **Pantalla negra o va muy lento** | Tu GPU puede no soportar Forward+. En el editor: **Proyecto → Configuración del Proyecto → Rendering → Renderer → Rendering Method** → cambia a `mobile`. Reinicia el juego. |
+| **Pantalla completamente blanca al entrar** | Era un bug del overlay de glitch con amenaza alta (corregido). Asegúrate de tener la última versión de `main` (re-descarga el ZIP o haz `git pull`). |
 | **No se ve el ratón / no puedo salir** | Pulsa **ESC** para liberar el cursor. |
 | **Quiero empezar de cero (borrar partida)** | Borra la carpeta de datos de usuario: en el editor, **Proyecto → Abrir Carpeta de Datos de Usuario**, y borra su contenido (los archivos `codice_azul_*.save` y `player_seed`). |
 | **Error al importar el proyecto** | Comprueba que descargaste Godot **4.2.x estándar** (no 3.x, no .NET). |

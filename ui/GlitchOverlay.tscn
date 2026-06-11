@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://gl1tchoverlay47"]
 
 [ext_resource type="Script" path="res://ui/GlitchOverlay.gd" id="1"]
-[ext_resource type="Shader" path="res://shaders/glitch.gdshader" id="2"]
+[ext_resource type="Shader" path="res://shaders/screen_glitch.gdshader" id="2"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glitch"]
 shader = ExtResource("2")
@@ -10,6 +10,7 @@ shader_parameter/time_speed = 1.0
 
 [node name="GlitchOverlay" type="ColorRect"]
 material = SubResource("ShaderMaterial_glitch")
+color = Color(0, 0, 0, 0)
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
