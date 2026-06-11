@@ -28,6 +28,8 @@ func _input(event):
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		camera.rotate_x(-event.relative.y * mouse_sensitivity)
 		camera.rotation.x = clamp(camera.rotation.x, -PI/2, PI/2)
+		# Mirar alrededor es actividad: Protocol47 no debe castigarlo
+		PlayerDataManager.last_input_time = Time.get_unix_time_from_system()
 
 	# Liberar cursor con ESC
 	if event.is_action_pressed("ui_cancel"):
@@ -49,6 +51,9 @@ func _physics_process(delta):
 		velocity.x = direction.x * move_speed
 		velocity.z = direction.z * move_speed
 		is_walking = true
+		# Caminar es actividad: antes solo contaban acciones (cruzar puentes,
+		# abrir casas) y la amenaza de Protocol47 subía aunque estuvieras jugando
+		PlayerDataManager.last_input_time = Time.get_unix_time_from_system()
 	else:
 		velocity.x = move_toward(velocity.x, 0, move_speed)
 		velocity.z = move_toward(velocity.z, 0, move_speed)

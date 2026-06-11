@@ -31,7 +31,7 @@ func _ready():
 	# Niebla local (FogVolume requiere niebla volumétrica activa en el Environment)
 	_mist_material = FogMaterial.new()
 	_mist_material.density = 0.0
-	_mist_material.albedo = Color(0.85, 0.90, 1.0)
+	_mist_material.albedo = Color(0.70, 0.76, 0.88)
 	_mist = FogVolume.new()
 	_mist.size = Vector3(70, 12, 130)
 	_mist.material = _mist_material
@@ -77,8 +77,9 @@ func set_weather(weather_type: String, intensity: float = 1.0):
 		_weather_tween.tween_property(_rain, "amount_ratio", 0.0, 3.0)
 		_weather_tween.chain().tween_callback(func(): _rain.emitting = false)
 
-	# Niebla
-	var mist_target = 0.08 * intensity if weather_type == "mist" else 0.0
+	# Niebla (densidad contenida: 0.08 emblanquecía la pantalla por completo
+	# al sumarse a la niebla volumétrica del Environment)
+	var mist_target = 0.018 * intensity if weather_type == "mist" else 0.0
 	_weather_tween.tween_property(_mist_material, "density", mist_target, 4.0)
 
 	# Glitch de pantalla (Isla del Debug)

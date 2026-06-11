@@ -27,14 +27,14 @@ const BIOME_PRESETS = {
 		"sun_color": Color(0.55, 0.60, 0.78),
 		"sun_energy": 0.45,
 		"fog_albedo": Color(0.55, 0.60, 0.75),
-		"fog_density": 0.035,
+		"fog_density": 0.020,
 		"depth_fog": Color(0.35, 0.40, 0.55),
 	},
 	"Pantano de las Cartas Sin Enviar": {
 		"sun_color": Color(0.80, 0.90, 0.70),
 		"sun_energy": 0.65,
 		"fog_albedo": Color(0.62, 0.72, 0.58),
-		"fog_density": 0.025,
+		"fog_density": 0.016,
 		"depth_fog": Color(0.45, 0.55, 0.42),
 	},
 	"Isla del Debug": {
@@ -48,7 +48,7 @@ const BIOME_PRESETS = {
 		"sun_color": Color(0.75, 0.72, 0.72),
 		"sun_energy": 0.50,
 		"fog_albedo": Color(0.50, 0.48, 0.50),
-		"fog_density": 0.030,
+		"fog_density": 0.018,
 		"depth_fog": Color(0.38, 0.36, 0.40),
 	},
 }
