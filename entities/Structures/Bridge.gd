@@ -18,7 +18,8 @@ var is_crossed: bool = false
 var is_player_on_bridge: bool = false
 var current_weight: float = 0.0
 
-@onready var mesh_instance: MeshInstance3D = $MeshInstance3D
+@onready var visual_root: Node3D = $Visual
+@onready var mesh_instance: MeshInstance3D = $Visual/MeshInstance3D
 @onready var area: Area3D = $Area3D
 @onready var collision_shape: CollisionShape3D = $Area3D/CollisionShape3D
 @onready var static_body: StaticBody3D = $StaticBody3D
@@ -35,35 +36,61 @@ func _ready():
 
 func _setup_visuals():
 	"""
-	Configura la apariencia visual del puente
+	Configura la apariencia visual del puente: tablero arqueado, rampas,
+	barandillas y postes. El material del tablero depende del tipo; los
+	puentes "memory" son etéreos y emisivos.
 	"""
-	if mesh_instance:
-		var material = StandardMaterial3D.new()
+	if not visual_root:
+		return
 
-		# Color según material
-		match material_type:
-			"wood":
-				material.albedo_color = Color(0.6, 0.4, 0.2)
-			"stone":
-				material.albedo_color = Color(0.5, 0.5, 0.5)
-			"rope":
-				material.albedo_color = Color(0.7, 0.6, 0.4)
-			"memory":
-				material.albedo_color = Color(0.8, 0.8, 1.0)
-				material.emission_enabled = true
-				material.emission = Color(0.5, 0.5, 1.0)
+	var deck_mat = StandardMaterial3D.new()
+	var detail_mat = StandardMaterial3D.new()  # postes y barandillas
 
-		# Estado afecta opacidad
-		match state:
-			"ruin":
-				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				material.albedo_color.a = 0.7
-			"collapsed":
-				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				material.albedo_color.a = 0.3
+	match material_type:
+		"wood":
+			deck_mat.albedo_color = Color(0.42, 0.28, 0.16)
+			deck_mat.roughness = 0.9
+			detail_mat.albedo_color = Color(0.32, 0.21, 0.12)
+			detail_mat.roughness = 0.92
+		"stone":
+			deck_mat.albedo_color = Color(0.52, 0.52, 0.56)
+			deck_mat.roughness = 0.95
+			detail_mat.albedo_color = Color(0.42, 0.42, 0.46)
+			detail_mat.roughness = 0.95
+		"rope":
+			deck_mat.albedo_color = Color(0.58, 0.47, 0.30)
+			deck_mat.roughness = 0.98
+			detail_mat.albedo_color = Color(0.48, 0.38, 0.24)
+			detail_mat.roughness = 0.98
+		"memory":
+			deck_mat.albedo_color = Color(0.75, 0.80, 1.0, 0.85)
+			deck_mat.emission_enabled = true
+			deck_mat.emission = Color(0.45, 0.55, 1.0)
+			deck_mat.emission_energy_multiplier = 1.2
+			deck_mat.roughness = 0.2
+			detail_mat.albedo_color = Color(0.75, 0.80, 1.0, 0.7)
+			detail_mat.emission_enabled = true
+			detail_mat.emission = Color(0.45, 0.55, 1.0)
+			detail_mat.emission_energy_multiplier = 1.6
+			detail_mat.roughness = 0.2
 
-		material.roughness = 0.8
-		mesh_instance.material_override = material
+	# Estado afecta opacidad (ruina/colapsado se desvanecen)
+	var alpha = 1.0
+	match state:
+		"ruin":
+			alpha = 0.7
+		"collapsed":
+			alpha = 0.3
+	if alpha < 1.0 or material_type == "memory":
+		deck_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		detail_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		deck_mat.albedo_color.a = minf(deck_mat.albedo_color.a, alpha)
+		detail_mat.albedo_color.a = minf(detail_mat.albedo_color.a, alpha)
+
+	for child in visual_root.get_children():
+		if child is MeshInstance3D:
+			var is_deck = child.name in ["MeshInstance3D", "RampL", "RampR"]
+			child.material_override = deck_mat if is_deck else detail_mat
 
 func _connect_signals():
 	"""

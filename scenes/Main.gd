@@ -2,8 +2,8 @@ extends Node3D
 ## Main - Escena principal del juego
 ## Genera el río procedural y gestiona los sistemas
 
-@export var render_distance_km: int = 5  # Cuántos km adelante renderizar
-@export var cleanup_distance_km: int = 10  # Cuántos km atrás mantener
+@export var render_distance_km: int = 12  # Cuántos km adelante renderizar
+@export var cleanup_distance_km: int = 16  # Cuántos km atrás mantener
 
 var letter_system: LetterSystem
 var special_events: SpecialEvents
@@ -15,6 +15,9 @@ var nearby_house: Node3D = null  # Casa más cercana al jugador
 @onready var player: CharacterBody3D = $Player
 @onready var world_environment: WorldEnvironment = $WorldEnvironment
 @onready var directional_light: DirectionalLight3D = $DirectionalLight3D
+@onready var environment_director: EnvironmentDirector = $EnvironmentDirector
+@onready var terrain: TerrainSystem = $TerrainSystem
+@onready var weather_system: WeatherSystem = $WeatherSystem
 @onready var export_dialog: Control = $CanvasLayer/ExportDialog
 @onready var import_dialog: Control = $CanvasLayer/ImportDialog
 @onready var privacy_consent_dialog: Control = $CanvasLayer/PrivacyConsentDialog
@@ -28,7 +31,6 @@ var bridge_scene = preload("res://entities/Structures/Bridge.tscn")
 var remy_scene = preload("res://entities/NPC/Remy.tscn")
 var mara_scene = preload("res://entities/NPC/Mara.tscn")
 var silas_scene = preload("res://entities/NPC/Silas.tscn")
-var water_particles_scene = preload("res://particles/WaterParticles.tscn")
 var deletion_effect_scene = preload("res://particles/DeletionEffect.tscn")
 
 func _ready():
@@ -117,29 +119,27 @@ func _load_river_section(km: int):
 	var section_data = {
 		"bridges": [],
 		"houses": [],
-		"npcs": [],
-		"particles": []
+		"npcs": []
 	}
 
-	# Instanciar puente
+	# Instanciar puente (a nivel del agua; las rampas empalman con las orillas)
 	var bridge_data = section["bridge"]
 	var bridge = bridge_scene.instantiate()
 	bridge.initialize(bridge_data)
 	add_child(bridge)
+	bridge.position.y = 0.0
 	section_data["bridges"].append(bridge)
 
-	# Instanciar casas azules
+	# Instanciar casas azules, ancladas a la altura real del terreno
 	for house_data in section["blue_houses"]:
 		var house = blue_house_scene.instantiate()
 		house.initialize(house_data)
 		add_child(house)
+		house.position.y = terrain.get_height(house.position.x, house.position.z)
 		section_data["houses"].append(house)
 
 	# Instanciar NPCs según condiciones
 	_spawn_npcs_for_section(km, section, section_data)
-
-	# Instanciar partículas de agua a lo largo del río
-	_spawn_water_particles_for_section(km, section_data)
 
 	loaded_sections[km] = section_data
 
@@ -150,7 +150,7 @@ func _spawn_npcs_for_section(km: int, section: Dictionary, section_data: Diction
 	# Remy aparece en números primos
 	if RiverGenerator._is_prime(km):
 		var remy = remy_scene.instantiate()
-		remy.position = Vector3(5, 0, km * 10.0)
+		remy.position = _on_terrain(Vector3(12, 0, km * 10.0))
 		add_child(remy)
 		section_data["npcs"].append(remy)
 		print("[Main] Remy spawned en km %d (primo)" % km)
@@ -159,8 +159,8 @@ func _spawn_npcs_for_section(km: int, section: Dictionary, section_data: Diction
 	if _is_power_of_two(km) and km > 0:
 		var silas = silas_scene.instantiate()
 		silas.attached_bridge_km = km
-		# Posicionar junto al puente del kilómetro
-		silas.position = Vector3(3, 0, km * 10.0)
+		# Posicionar al pie del puente del kilómetro
+		silas.position = _on_terrain(Vector3(10.5, 0, km * 10.0 + 2.5))
 		add_child(silas)
 		section_data["npcs"].append(silas)
 
@@ -173,10 +173,17 @@ func _spawn_npcs_for_section(km: int, section: Dictionary, section_data: Diction
 	# Mara aparece si el jugador está en pausa larga en kilómetros especiales
 	if km % 100 == 0 and PlayerDataManager.get_idle_time() > 120.0:
 		var mara = mara_scene.instantiate()
-		mara.position = Vector3(-5, 0, km * 10.0)
+		mara.position = _on_terrain(Vector3(-12, 0, km * 10.0))
 		add_child(mara)
 		section_data["npcs"].append(mara)
 		print("[Main] Mara spawned en km %d (pausa larga)" % km)
+
+
+func _on_terrain(pos: Vector3) -> Vector3:
+	"""
+	Ancla una posición a la altura del terreno procedural
+	"""
+	return Vector3(pos.x, terrain.get_height(pos.x, pos.z), pos.z)
 
 func _is_power_of_two(n: int) -> bool:
 	"""
@@ -185,19 +192,6 @@ func _is_power_of_two(n: int) -> bool:
 	if n <= 0:
 		return false
 	return (n & (n - 1)) == 0
-
-func _spawn_water_particles_for_section(km: int, section_data: Dictionary):
-	"""
-	Spawns water particles along the river for visual ambience
-	"""
-	# Spawn 3 particle systems per section (every ~3.3m along the 10m section)
-	for i in range(3):
-		var water_particles = water_particles_scene.instantiate()
-		# Position along the river center, spaced out
-		var z_offset = km * 10.0 + (i * 3.5) + randf_range(-1.0, 1.0)
-		water_particles.position = Vector3(0, 0.2, z_offset)
-		add_child(water_particles)
-		section_data["particles"].append(water_particles)
 
 func _unload_river_section(km: int):
 	"""
@@ -226,12 +220,6 @@ func _unload_river_section(km: int):
 			if is_instance_valid(npc):
 				npc.queue_free()
 
-	# Liberar partículas
-	if section.has("particles"):
-		for particle in section["particles"]:
-			if is_instance_valid(particle):
-				particle.queue_free()
-
 	loaded_sections.erase(km)
 
 # Acumulador para detección de casa cercana (10 Hz en vez de cada frame)
@@ -258,6 +246,12 @@ func _process(delta):
 		for km in loaded_sections.keys():
 			if km < current_km - cleanup_distance_km:
 				_unload_river_section(km)
+
+		# Aplicar el clima de la sección actual (la generación está cacheada)
+		var section = RiverGenerator.generate_river_section(current_km)
+		var weather = section.get("weather", {})
+		if weather_system and not weather.is_empty():
+			weather_system.set_weather(weather.get("type", "clear"), weather.get("intensity", 1.0))
 
 		last_checked_km = current_km
 
@@ -338,27 +332,11 @@ func _on_biome_changed(biome_name: String, km: int):
 
 func _update_lighting_for_biome(biome_name: String):
 	"""
-	Actualiza la iluminación según el bioma
+	Delegado al EnvironmentDirector: gradación completa (sol, niebla
+	volumétrica, niebla de profundidad) con transición suave
 	"""
-	if not directional_light:
-		return
-
-	match biome_name:
-		"Delta de los Primeros Pasos":
-			directional_light.light_color = Color(1.0, 0.95, 0.9)
-			directional_light.light_energy = 1.0
-		"Cataratas del Silencio":
-			directional_light.light_color = Color(0.5, 0.5, 0.7)
-			directional_light.light_energy = 0.3
-		"Pantano de las Cartas Sin Enviar":
-			directional_light.light_color = Color(0.7, 0.9, 0.7)
-			directional_light.light_energy = 0.6
-		"Isla del Debug":
-			directional_light.light_color = Color(0.0, 1.0, 1.0)
-			directional_light.light_energy = 1.5
-		"Presa Protocolo 47":
-			directional_light.light_color = Color(0.8, 0.8, 0.8)
-			directional_light.light_energy = 0.5
+	if environment_director:
+		environment_director.apply_biome(biome_name)
 
 func _on_entity_deleted(entity_id: String, reason: String):
 	"""
@@ -402,22 +380,11 @@ func _on_entity_deleted(entity_id: String, reason: String):
 
 func _on_threat_level_changed(level: float):
 	"""
-	Callback cuando cambia el nivel de amenaza
-	Aplica efectos visuales progresivos
+	Callback cuando cambia el nivel de amenaza.
+	El EnvironmentDirector aplica oscurecimiento, desaturación y glitch.
 	"""
-	if not world_environment or not world_environment.environment:
-		return
-	
-	var env = world_environment.environment
-
-	# Los ajustes de color requieren adjustment_enabled activo
-	env.adjustment_enabled = true
-
-	# Efecto 1: Oscurecimiento progresivo
-	env.adjustment_brightness = 1.0 - (level * 0.3)
-
-	# Efecto 2: Desaturación (más gris con más amenaza)
-	env.adjustment_saturation = 1.0 - (level * 0.5)
+	if environment_director:
+		environment_director.set_threat(level)
 
 	# Sonido de glitch ocasional si la amenaza es muy alta
 	if level > 0.8 and randf() < 0.02:

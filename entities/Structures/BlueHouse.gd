@@ -20,9 +20,16 @@ signal player_exited(house_id: String)
 var _player_inside: bool = false
 var _age: int = 0  # Días de sesión desde creación
 
-@onready var mesh_instance: MeshInstance3D = $MeshInstance3D
+@onready var visual_root: Node3D = $Visual
+@onready var mesh_instance: MeshInstance3D = $Visual/MeshInstance3D
+@onready var roof: MeshInstance3D = $Visual/Roof
+@onready var door: MeshInstance3D = $Visual/Door
+@onready var chimney: MeshInstance3D = $Visual/Chimney
+@onready var window_light: OmniLight3D = $Visual/WindowLight
 @onready var area: Area3D = $Area3D
 @onready var collision_shape: CollisionShape3D = $Area3D/CollisionShape3D
+
+const WINDOW_NODES = ["Visual/WindowL", "Visual/WindowR", "Visual/WindowSide"]
 
 func _ready():
 	add_to_group("houses")
@@ -33,40 +40,77 @@ func _ready():
 
 func _setup_visuals():
 	"""
-	Configura la apariencia visual de la casa
+	Configura la apariencia visual de la casa: muros tintados con el azul
+	procedural, tejado a dos aguas, puerta de madera, ventanas emisivas
+	cálidas y luz interior en casas importantes o preservadas.
 	"""
-	# Crear mesh de casa (cubo simple por ahora)
-	if mesh_instance:
-		# Casas doradas usan shader especial
-		if is_golden_flag:
-			var golden_material = load("res://materials/golden_house_material.tres")
-			if golden_material:
-				mesh_instance.material_override = golden_material.duplicate()
-			else:
-				# Fallback si no se encuentra el material
-				var material = StandardMaterial3D.new()
-				material.albedo_color = Color(1.0, 0.84, 0.0)
-				material.emission_enabled = true
-				material.emission = Color(1.0, 0.9, 0.5)
-				material.emission_energy = 0.8
-				material.metallic = 0.4
-				mesh_instance.material_override = material
+	if not mesh_instance:
+		return
+
+	if is_golden_flag:
+		# Casas reimportadas: doradas y luminosas
+		var golden_material = load("res://materials/golden_house_material.tres")
+		var walls_mat: Material
+		if golden_material:
+			walls_mat = golden_material.duplicate()
 		else:
-			# Casas normales o impresas
-			var material = StandardMaterial3D.new()
+			var m = StandardMaterial3D.new()
+			m.albedo_color = Color(1.0, 0.84, 0.0)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.9, 0.5)
+			m.emission_energy_multiplier = 0.8
+			m.metallic = 0.4
+			walls_mat = m
+		mesh_instance.material_override = walls_mat
+		if roof:
+			roof.material_override = walls_mat
+	else:
+		var walls = StandardMaterial3D.new()
+		walls.albedo_color = house_color
+		walls.roughness = 0.85
+		if is_printed_flag:
+			# Preservada: el azul respira luz propia
+			walls.albedo_color = house_color.lightened(0.2)
+			walls.emission_enabled = true
+			walls.emission = house_color.lightened(0.4)
+			walls.emission_energy_multiplier = 0.25
+		mesh_instance.material_override = walls
 
-			if is_printed_flag:
-				material.albedo_color = house_color.lightened(0.3)  # Más brillante
-				material.emission_enabled = true
-				material.emission = house_color.lightened(0.5)
-				material.emission_energy = 0.2  # Ligera emisión
-			else:
-				material.albedo_color = house_color
+		if roof:
+			var roof_mat = StandardMaterial3D.new()
+			roof_mat.albedo_color = house_color.darkened(0.55)
+			roof_mat.roughness = 0.7
+			roof.material_override = roof_mat
 
-			material.metallic = 0.2
-			material.roughness = 0.7
+	if door:
+		var door_mat = StandardMaterial3D.new()
+		door_mat.albedo_color = Color(0.32, 0.21, 0.12)
+		door_mat.roughness = 0.9
+		door.material_override = door_mat
 
-			mesh_instance.material_override = material
+	if chimney:
+		var chimney_mat = StandardMaterial3D.new()
+		chimney_mat.albedo_color = Color(0.38, 0.36, 0.40)
+		chimney_mat.roughness = 0.95
+		chimney.material_override = chimney_mat
+
+	# Ventanas: luz cálida habitada (dorada en casas golden)
+	var window_mat = StandardMaterial3D.new()
+	window_mat.albedo_color = Color(0.9, 0.75, 0.45)
+	window_mat.emission_enabled = true
+	window_mat.emission = Color(1.0, 0.85, 0.55) if is_golden_flag else Color(1.0, 0.78, 0.45)
+	window_mat.emission_energy_multiplier = 2.2
+	for path in WINDOW_NODES:
+		var w = get_node_or_null(path)
+		if w:
+			w.material_override = window_mat
+
+	# Luz real solo en casas relevantes (rendimiento: emisión + glow para el resto)
+	if window_light:
+		var lit = importance > 0.6 or is_printed_flag or is_golden_flag
+		window_light.light_energy = 1.4 if lit else 0.0
+		if is_golden_flag:
+			window_light.light_color = Color(1.0, 0.88, 0.5)
 
 func _connect_signals():
 	"""
@@ -95,8 +139,14 @@ func initialize(data: Dictionary):
 		is_golden_flag = true
 		is_printed_flag = true
 
-	# Posicionar en el mundo
+	# Posicionar en el mundo, con la puerta mirando al río
 	position = data.get("position", Vector3.ZERO)
+	# La puerta está en +Z local: rotación de -90° la orienta hacia -X (río)
+	if position.x > 0.0:
+		rotation.y = -PI * 0.5
+	else:
+		rotation.y = PI * 0.5
+	rotation.y += fmod(float(house_id.hash() % 100), 100.0) / 100.0 * 0.3 - 0.15
 
 	_setup_visuals()
 
@@ -195,17 +245,17 @@ func _play_discovery_animation():
 	"""
 	Reproduce una animación de descubrimiento con efecto de pulse
 	"""
-	if not mesh_instance:
+	if not visual_root:
 		return
 
 	# Guardar escala original
-	var original_scale = mesh_instance.scale
+	var original_scale = visual_root.scale
 
-	# Crear tween para pulse animation
+	# Crear tween para pulse animation (sobre todo el conjunto visual)
 	var tween = create_tween().set_parallel(false)
-	tween.tween_property(mesh_instance, "scale", original_scale * 1.15, 0.15).set_ease(Tween.EASE_OUT)
-	tween.tween_property(mesh_instance, "scale", original_scale * 0.95, 0.1).set_ease(Tween.EASE_IN)
-	tween.tween_property(mesh_instance, "scale", original_scale, 0.1).set_ease(Tween.EASE_OUT)
+	tween.tween_property(visual_root, "scale", original_scale * 1.1, 0.15).set_ease(Tween.EASE_OUT)
+	tween.tween_property(visual_root, "scale", original_scale * 0.96, 0.1).set_ease(Tween.EASE_IN)
+	tween.tween_property(visual_root, "scale", original_scale, 0.1).set_ease(Tween.EASE_OUT)
 
 	# Spawn particle effect simple
 	_spawn_discovery_particles()

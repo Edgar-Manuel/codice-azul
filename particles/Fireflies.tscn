@@ -1,0 +1,40 @@
+[gd_scene load_steps=4 format=3 uid="uid://f1refl1es47"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fireflies"]
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_box_extents = Vector3(24, 2.5, 30)
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.45
+gravity = Vector3(0, 0, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 1.5
+scale_min = 0.5
+scale_max = 1.0
+color = Color(0.85, 1, 0.45, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_firefly"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.85, 1, 0.5, 1)
+emission_enabled = true
+emission = Color(0.75, 1, 0.35, 1)
+emission_energy_multiplier = 3.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_firefly"]
+material = SubResource("StandardMaterial3D_firefly")
+radius = 0.035
+height = 0.07
+radial_segments = 6
+rings = 3
+
+[node name="Fireflies" type="GPUParticles3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+amount = 48
+lifetime = 7.0
+preprocess = 3.0
+visibility_aabb = AABB(-26, -4, -32, 52, 8, 64)
+process_material = SubResource("ParticleProcessMaterial_fireflies")
+draw_pass_1 = SubResource("SphereMesh_firefly")
