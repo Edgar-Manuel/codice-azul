@@ -629,30 +629,79 @@ Te dejé la mitad del puente por si necesitas volver.
 
 ---
 
-## 🚀 Cómo Ejecutar (Desarrolladores)
+## 🚀 Cómo Ejecutar el Juego — Guía Paso a Paso
 
-### Requisitos
-- **Godot 4.2.1+** ([Descargar](https://godotengine.org/download))
-- Git
+> Esta guía asume que nunca has usado Godot. Tiempo estimado: 10-15 minutos.
 
-### Pasos
+### Paso 0 — Antes de empezar: trae los últimos cambios a `main`
 
+Si hay Pull Requests abiertos en GitHub (por ejemplo, la reforma visual), entra en
+la pestaña **Pull requests** del repositorio y púlsales **Merge**. Así `main`
+tendrá la última versión antes de descargarla.
+
+### Paso 1 — Descargar Godot (el motor del juego)
+
+1. Ve a **https://godotengine.org/download** y descarga **Godot 4.2.2** (o
+   cualquier 4.2.x) para tu sistema operativo (Windows/Mac/Linux).
+2. ⚠️ Descarga la versión **estándar**, NO la que dice **".NET"**.
+3. No hay instalador: es un único ejecutable. Descomprime el ZIP y guarda el
+   ejecutable donde quieras (por ejemplo, en el Escritorio).
+
+### Paso 2 — Descargar el proyecto
+
+**Opción A (sin Git, la más fácil):**
+1. Ve a **https://github.com/Edgar-Manuel/codice-azul**
+2. Botón verde **`<> Code`** → **Download ZIP**
+3. Descomprime el ZIP en una carpeta (por ejemplo `Documentos/codice-azul`)
+
+**Opción B (con Git):**
 ```bash
-# Clonar el repositorio
-git clone https://github.com/Edgar-Manuel/C-digo-Azul-.git
-cd C-digo-Azul-
-
-# Abrir con Godot
-godot4 --editor project.godot
-
-# O ejecutar directamente
-godot4 --path . scenes/MainMenu.tscn
+git clone https://github.com/Edgar-Manuel/codice-azul.git
+cd codice-azul
 ```
+
+### Paso 3 — Abrir el proyecto en Godot
+
+1. Abre el ejecutable de Godot → aparece el **Gestor de Proyectos**.
+2. Pulsa **Importar** (botón a la derecha).
+3. Navega hasta la carpeta del proyecto y selecciona el archivo **`project.godot`**.
+4. Pulsa **Importar y Editar**.
+5. ⏳ **La primera vez tarda 1-3 minutos**: Godot importa recursos y compila
+   shaders. Es normal que la ventana parezca congelada — espera.
+
+### Paso 4 — Jugar
+
+1. Con el editor abierto, pulsa **F5** (o el botón ▶ arriba a la derecha).
+2. Se abre el menú principal → pulsa **▶ JUGAR**.
+3. La primera vez verás el tutorial (10 pasos, puedes saltarlo).
+
+> 💡 La primera vez que entres al juego puede haber pequeños tirones durante
+> unos segundos: son los shaders compilándose. Después va fluido.
+
+### Paso 5 — Si algo va mal (solución de problemas)
+
+| Problema | Solución |
+|---|---|
+| **Pantalla negra o va muy lento** | Tu GPU puede no soportar Forward+. En el editor: **Proyecto → Configuración del Proyecto → Rendering → Renderer → Rendering Method** → cambia a `mobile`. Reinicia el juego. |
+| **No se ve el ratón / no puedo salir** | Pulsa **ESC** para liberar el cursor. |
+| **Quiero empezar de cero (borrar partida)** | Borra la carpeta de datos de usuario: en el editor, **Proyecto → Abrir Carpeta de Datos de Usuario**, y borra su contenido (los archivos `codice_azul_*.save` y `player_seed`). |
+| **Error al importar el proyecto** | Comprueba que descargaste Godot **4.2.x estándar** (no 3.x, no .NET). |
+| **Quiero verificar que todo está bien** | En una terminal, dentro de la carpeta del proyecto: `ruta/a/godot --headless --path . tests/TestSuite.tscn --quit-after 300` → debe decir `7 passed, 0 failed`. |
+
+### Dónde se guarda tu partida
+
+Godot guarda los datos en la carpeta de usuario (NO en la carpeta del proyecto):
+- **Windows**: `%APPDATA%\Godot\app_userdata\CODICE AZUL\`
+- **Linux**: `~/.local/share/godot/app_userdata/CODICE AZUL/`
+- **macOS**: `~/Library/Application Support/Godot/app_userdata/CODICE AZUL/`
+
+El guardado es automático al cerrar el juego (también puedes pulsar **Enter** en
+cualquier momento para guardar).
 
 ### Controles
 
 #### Movimiento
-- **WASD** - Moverse
+- **WASD** o **Flechas** - Moverse
 - **Mouse** - Mirar alrededor
 - **ESC** - Liberar/capturar cursor
 
@@ -671,7 +720,17 @@ godot4 --path . scenes/MainMenu.tscn
 #### Debug
 - **Enter** - Guardar juego
 - **F2** - Generar carta manual
+- **F12** - Ver todos los atajos de teclado
 - **Backspace** - Ver logs en consola
+
+#### Qué hacer en tus primeros 10 minutos
+1. Camina río abajo (W) por la orilla — el agua queda a tu izquierda
+2. Acércate a una **casa azul**: se abre sola y revela su contenido
+3. Cuando veas el aviso, pulsa **P** para "imprimir" una casa (la hace inmune a Protocol47)
+4. Cruza un **puente** para pasar a la otra orilla
+5. Busca a **Remy** en los kilómetros primos (2, 3, 5, 7...) y a **Silas** junto a los puentes de los km 2, 4, 8, 16...
+6. Pulsa **F1** para abrir el terminal de Protocol47 y vigilar la amenaza
+7. Si juegas de noche (hora real), verás las luciérnagas y las ventanas encendidas
 
 ---
 
@@ -748,8 +807,8 @@ El código es libre. Las emociones que genere, no.
 
 ## 📬 Contacto
 
-- **Issues**: [GitHub Issues](https://github.com/Edgar-Manuel/C-digo-Azul-/issues)
-- **Desarrollo**: [Branch actual](https://github.com/Edgar-Manuel/C-digo-Azul-/tree/claude/codice-azul-game-fN7HJ)
+- **Issues**: [GitHub Issues](https://github.com/Edgar-Manuel/codice-azul/issues)
+- **Repositorio**: [Edgar-Manuel/codice-azul](https://github.com/Edgar-Manuel/codice-azul)
 
 ---
 
