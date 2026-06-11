@@ -184,9 +184,11 @@ func _generate_houses(km: int, importance: float, rng: RandomNumberGenerator) ->
 	Más importancia = más casas
 	"""
 	var houses = []
-	var house_count = int(importance * 10) + rng.randi_range(1, 3)
+	var house_count = int(importance * 4) + rng.randi_range(1, 2)
 
 	for i in house_count:
+		# Distribución lateral en las orillas, nunca dentro del río (|x| < 12)
+		var side = 1.0 if rng.randf() < 0.5 else -1.0
 		var house = {
 			"id": "house_%d_%d" % [km, i],
 			"color": _generate_blue_color(km, i, rng),
@@ -195,9 +197,9 @@ func _generate_houses(km: int, importance: float, rng: RandomNumberGenerator) ->
 			"is_golden": false,   # Casas reimportadas son doradas
 			"contains": _generate_house_content(km, i, importance, rng),
 			"position": Vector3(
-				rng.randf_range(-50, 50),  # Distribución lateral
+				side * rng.randf_range(12.0, 46.0),
 				0,
-				km * 10.0 + (i * 2.0)      # A lo largo del río
+				km * 10.0 + (i * 3.5)      # A lo largo del río
 			),
 			"importance": importance
 		}

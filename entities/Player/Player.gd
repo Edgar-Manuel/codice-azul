@@ -12,6 +12,11 @@ var footstep_timer: float = 0.0
 var footstep_interval: float = 0.5  # Tiempo entre pasos
 var is_walking: bool = false
 
+# Head-bob sutil al caminar (inmersión sin mareo)
+const CAMERA_BASE_HEIGHT: float = 1.6
+const BOB_AMPLITUDE: float = 0.035
+var _bob_time: float = 0.0
+
 func _ready():
 	add_to_group("player")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -51,12 +56,19 @@ func _physics_process(delta):
 
 	move_and_slide()
 
-	# Sonidos de pasos
+	# Sonidos de pasos y head-bob
 	if is_walking and is_on_floor():
 		footstep_timer += delta
 		if footstep_timer >= footstep_interval:
 			footstep_timer = 0.0
 			_play_footstep()
+
+		_bob_time += delta * move_speed * 1.7
+		camera.position.y = CAMERA_BASE_HEIGHT + sin(_bob_time * 2.0) * BOB_AMPLITUDE
+		camera.position.x = cos(_bob_time) * BOB_AMPLITUDE * 0.6
+	else:
+		camera.position.y = lerpf(camera.position.y, CAMERA_BASE_HEIGHT, delta * 5.0)
+		camera.position.x = lerpf(camera.position.x, 0.0, delta * 5.0)
 
 	# Actualizar kilómetro actual en PlayerDataManager (nunca negativo)
 	PlayerDataManager.current_km = maxi(0, int(position.z / 10.0))

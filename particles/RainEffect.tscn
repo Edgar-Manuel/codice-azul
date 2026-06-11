@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3 uid="uid://ra1neffect47"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_rain"]
+emission_shape = 3
+emission_box_extents = Vector3(22, 0.5, 22)
+direction = Vector3(0, -1, 0)
+spread = 2.0
+initial_velocity_min = 16.0
+initial_velocity_max = 20.0
+gravity = Vector3(0, -12, 0)
+scale_min = 0.7
+scale_max = 1.0
+color = Color(0.65, 0.75, 0.9, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rain"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.7, 0.8, 0.95, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_drop"]
+size = Vector3(0.012, 0.55, 0.012)
+material = SubResource("StandardMaterial3D_rain")
+
+[node name="RainEffect" type="GPUParticles3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, 0)
+amount = 900
+lifetime = 1.1
+visibility_aabb = AABB(-25, -14, -25, 50, 18, 50)
+process_material = SubResource("ParticleProcessMaterial_rain")
+draw_pass_1 = SubResource("BoxMesh_drop")

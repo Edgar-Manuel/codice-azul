@@ -2,8 +2,8 @@
 
 **Un juego para enviarte cartas a ti mismo**
 
-![Version](https://img.shields.io/badge/version-0.2.0--beta-blue)
-![Engine](https://img.shields.io/badge/engine-Godot%204.2-478cbf)
+![Version](https://img.shields.io/badge/version-0.3.0--beta-blue)
+![Engine](https://img.shields.io/badge/engine-Godot%204.2%20Forward%2B-478cbf)
 ![Status](https://img.shields.io/badge/status-Beta-green)
 
 ---
@@ -25,7 +25,7 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 
 ## 🎮 Estado del Desarrollo
 
-**Versión Actual**: 0.2.0-beta
+**Versión Actual**: 0.3.0-beta
 **Estado**: Jugable y validado en Godot 4.2.2 (0 errores de compilación, TestSuite 7/7) ✅
 
 > **Junio 2026 — Auditoría completa**: el proyecto fue auditado y reparado de arriba
@@ -33,6 +33,13 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 > diálogos visible añadido, input map real (WASD), persistencia de partidas reparada
 > y optimizaciones de rendimiento. Ver **`AUDITORIA.md`** para el diagnóstico
 > completo, la lista priorizada de problemas y el roadmap hacia la versión 2.0.
+
+> **Junio 2026 — Reforma visual integral (0.3.0)**: renderer Forward+ con SDFGI,
+> SSAO, SSR, niebla volumétrica, glow HDR y tonemap ACES; valle procedural con
+> colisión real, agua con shader propio, vegetación instanciada, clima renderizado
+> (lluvia/niebla/glitch), ciclo día/noche ligado a la hora real, casas con
+> arquitectura modular y ventanas cálidas, puentes arqueados que cruzan el río,
+> NPCs con identidad visual y luciérnagas nocturnas. Ver **`ROADMAP_VISUAL.md`**.
 
 ### ✅ Implementado (Milestone 1 - Completado)
 

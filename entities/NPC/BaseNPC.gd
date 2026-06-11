@@ -18,13 +18,25 @@ var _player_has_met: bool = false
 var _dialogue_active: bool = false
 var _last_interaction_time: float = 0.0
 
-@onready var mesh_instance: MeshInstance3D = $MeshInstance3D
+@onready var visual: Node3D = get_node_or_null("Visual")
+@onready var mesh_instance: MeshInstance3D = get_node_or_null("Visual/MeshInstance3D")
 @onready var area: Area3D = $Area3D
+
+var _bob_time: float = 0.0
 
 func _ready():
 	add_to_group("npcs")
 	_connect_signals()
+	# Desincronizar la flotación entre NPCs
+	_bob_time = randf() * TAU
 	print("[BaseNPC] %s (%s) creado" % [npc_name, npc_id])
+
+func _process(delta):
+	# Flotación sutil: los habitantes del río no pisan del todo el suelo
+	if visual:
+		_bob_time += delta
+		visual.position.y = sin(_bob_time * 1.4) * 0.06 + 0.04
+		visual.rotation.y = sin(_bob_time * 0.35) * 0.10
 
 func _connect_signals():
 	"""
