@@ -37,9 +37,10 @@ func show_for_house(house: Node3D):
 		return
 
 	# Actualizar información de la casa
-	var house_id = house.house_id if house.has("house_id") else "UNKNOWN"
-	var kilometer = house.kilometer if house.has("kilometer") else 0
-	var discovery_time = house.discovery_time if house.has("discovery_time") else 0
+	# ("prop" in node, no node.has(): los nodos no tienen has() y crasheaba)
+	var house_id = house.house_id if "house_id" in house else "UNKNOWN"
+	var kilometer = house.kilometer if "kilometer" in house else 0
+	var discovery_time = house.discovery_time if "discovery_time" in house else 0
 	var time_string = _format_timestamp(discovery_time)
 
 	house_info_label.text = "Casa: %s | Km: %d | Descubierta: %s" % [

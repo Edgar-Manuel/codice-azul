@@ -26,13 +26,25 @@ CODICE AZUL es un juego procedural emocional donde exploras un río infinito de 
 ## 🎮 Estado del Desarrollo
 
 **Versión Actual**: 0.3.0-beta
-**Estado**: Jugable y validado en Godot 4.2.2 (0 errores de compilación, TestSuite 7/7) ✅
+**Estado**: Jugable y validado en Godot 4.2.2 (0 errores de compilación, TestSuite 9/9) ✅
 
 > **Junio 2026 — Auditoría completa**: el proyecto fue auditado y reparado de arriba
 > abajo. 21 bugs críticos corregidos (el juego no compilaba ni cargaba), sistema de
 > diálogos visible añadido, input map real (WASD), persistencia de partidas reparada
 > y optimizaciones de rendimiento. Ver **`AUDITORIA.md`** para el diagnóstico
 > completo, la lista priorizada de problemas y el roadmap hacia la versión 2.0.
+
+> **Julio 2026 — Revisión integral de jugabilidad**: reparadas mecánicas centrales
+> que estaban rotas — la UI de cartas nunca se conectaba al LetterSystem (las
+> cartas, el corazón del juego, no se mostraban), la exportación de casas
+> crasheaba (`house.has()` inválido en Node3D), la música y la gradación de luz
+> del bioma no se aplicaban hasta el km 47, y saltar el tutorial cargaba el juego
+> dos veces. Añadidos: **menú de pausa (ESC)** con guardado y salida al menú,
+> **correr con SHIFT**, comando `save` en la terminal, guardado con **F5** (antes
+> Enter, que interfería con toda la UI), logro "Buscador de Patrones" ahora
+> alcanzable, loop real del sonido ambiental, tutorial corregido para describir
+> los controles reales, y **CI en GitHub Actions** que valida la sintaxis de todos
+> los scripts y las referencias `res://` en cada push.
 
 > **Junio 2026 — Reforma visual integral (0.3.0)**: renderer Forward+ con SDFGI,
 > SSAO, SSR, niebla volumétrica, glow HDR y tonemap ACES; valle procedural con
@@ -684,10 +696,10 @@ cd codice-azul
 |---|---|
 | **Pantalla negra o va muy lento** | Tu GPU puede no soportar Forward+. En el editor: **Proyecto → Configuración del Proyecto → Rendering → Renderer → Rendering Method** → cambia a `mobile`. Reinicia el juego. |
 | **Pantalla completamente blanca al entrar** | Era un bug del overlay de glitch con amenaza alta (corregido). Asegúrate de tener la última versión de `main` (re-descarga el ZIP o haz `git pull`). |
-| **No se ve el ratón / no puedo salir** | Pulsa **ESC** para liberar el cursor. |
+| **No se ve el ratón / no puedo salir** | Pulsa **ESC**: se abre el menú de pausa y libera el cursor. |
 | **Quiero empezar de cero (borrar partida)** | Borra la carpeta de datos de usuario: en el editor, **Proyecto → Abrir Carpeta de Datos de Usuario**, y borra su contenido (los archivos `codice_azul_*.save` y `player_seed`). |
 | **Error al importar el proyecto** | Comprueba que descargaste Godot **4.2.x estándar** (no 3.x, no .NET). |
-| **Quiero verificar que todo está bien** | En una terminal, dentro de la carpeta del proyecto: `ruta/a/godot --headless --path . tests/TestSuite.tscn --quit-after 300` → debe decir `7 passed, 0 failed`. |
+| **Quiero verificar que todo está bien** | En una terminal, dentro de la carpeta del proyecto: `ruta/a/godot --headless --path . tests/TestSuite.tscn --quit-after 300` → debe decir `9 passed, 0 failed`. |
 
 ### Dónde se guarda tu partida
 
@@ -696,15 +708,17 @@ Godot guarda los datos en la carpeta de usuario (NO en la carpeta del proyecto):
 - **Linux**: `~/.local/share/godot/app_userdata/CODICE AZUL/`
 - **macOS**: `~/Library/Application Support/Godot/app_userdata/CODICE AZUL/`
 
-El guardado es automático al cerrar el juego (también puedes pulsar **Enter** en
-cualquier momento para guardar).
+El guardado es automático al cerrar el juego (también puedes pulsar **F5** en
+cualquier momento, usar el comando `save` de la terminal, o guardar desde el
+menú de pausa con **ESC**).
 
 ### Controles
 
 #### Movimiento
 - **WASD** o **Flechas** - Moverse
+- **SHIFT** - Correr
 - **Mouse** - Mirar alrededor
-- **ESC** - Liberar/capturar cursor
+- **ESC** - Menú de pausa (Continuar / Guardar / Menú / Salir)
 
 #### Interacción
 - **E** - Recibir carta de Mara (cuando está cerca)
@@ -713,16 +727,15 @@ cualquier momento para guardar).
 - **I** - Importar casa desde QR code
 
 #### UI
-- **F1** - Toggle Terminal de Protocol47
-- **T** - Abrir Terminal de Protocol47
-- **~** (tilde) - Enfocar input de terminal
-- **ESC** - Cerrar carta/menú actual
+- **F1** - Minimizar/expandir Terminal de Protocol47
+- **~** (tilde) - Enfocar input de terminal (comandos: `help`, `status`, `stats`, `save`, `override <id>`, `disable`, `enable`)
+- **ESC** - Cerrar carta/diálogo actual
 
 #### Debug
-- **Enter** - Guardar juego
+- **F5** - Guardar juego
 - **F2** - Generar carta manual
 - **F12** - Ver todos los atajos de teclado
-- **Backspace** - Ver logs en consola
+- **F9** - Ver logs de Protocol47 en consola
 
 #### Qué hacer en tus primeros 10 minutos
 1. Camina río abajo (W) por la orilla — el agua queda a tu izquierda

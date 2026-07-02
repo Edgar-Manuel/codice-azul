@@ -280,9 +280,13 @@ func attempt_save(entity_id: String, action: String = "override") -> bool:
 
 		# Sonido de éxito
 		AudioManager.play_sfx("override_success")
-		
+
 		# Incrementar estadística para achievements
 		PlayerDataManager.increment_stat("overrides_successful", 1)
+
+		# Salvar entidades reduce la afinidad con el protocolo (esta mecánica
+		# estaba definida en PlayerDataManager pero nadie la invocaba)
+		PlayerDataManager.register_action("save_entity", {"entity_id": entity_id})
 
 		emit_signal("override_attempted", entity_id, true)
 		return true

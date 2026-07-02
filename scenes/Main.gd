@@ -25,6 +25,9 @@ var nearby_house: Node3D = null  # Casa más cercana al jugador
 # Keyboard shortcuts overlay (cargado dinámicamente)
 var keyboard_shortcuts_overlay: Control = null
 
+# Menú de pausa (creado por código)
+var pause_menu: Node = null
+
 # Precarga de escenas
 var blue_house_scene = preload("res://entities/Structures/BlueHouse.tscn")
 var bridge_scene = preload("res://entities/Structures/Bridge.tscn")
@@ -46,23 +49,50 @@ func _ready():
 	special_events.name = "SpecialEvents"
 	add_child(special_events)
 
-	# Generar carta de bienvenida
-	if PlayerDataManager.days_since_first_launch == 0:
+	# Conectar señales ANTES de generar el río: si no, los eventos de la
+	# generación inicial (bioma, secciones) se perdían
+	_connect_signals()
+
+	# Generar carta de bienvenida (ya con la UI de cartas escuchando).
+	# Flag persistente: antes se re-mostraba en cada arranque del primer día
+	if not PlayerDataManager.save_data.get("welcome_letter_shown", false):
 		letter_system.create_welcome_letter()
+		PlayerDataManager.save_data["welcome_letter_shown"] = true
 
 	# Generar secciones iniciales del río
 	_generate_initial_river()
 
-	# Conectar señales
-	_connect_signals()
+	# Aplicar el bioma inicial explícitamente: biome_changed solo se emite al
+	# CAMBIAR de bioma, así que sin esto no había música ni gradación de luz
+	# (ni nombre de bioma en el HUD) hasta llegar al km 47
+	_apply_initial_biome()
 
 	# Cargar keyboard shortcuts overlay
 	_setup_keyboard_shortcuts_overlay()
-	
+
+	# Menú de pausa (ESC)
+	_setup_pause_menu()
+
 	# Iniciar sonido ambiental del río
 	AudioManager.play_ambient("water", true)
 
 	print("[Main] Juego iniciado. Kilómetro actual: %d" % current_km)
+
+func _apply_initial_biome():
+	"""
+	Aplica iluminación, música y HUD del bioma en el que arranca el jugador
+	"""
+	var biome = RiverGenerator.get_biome_at_km(current_km)
+	var biome_name = biome.get("name", "")
+	if biome_name.is_empty():
+		return
+
+	_update_lighting_for_biome(biome_name)
+	AudioManager.play_music(biome_name, false)
+
+	var hud = get_node_or_null("CanvasLayer/GameHUD")
+	if hud and hud.has_method("set_biome_name"):
+		hud.set_biome_name(biome_name)
 
 func _connect_signals():
 	"""
@@ -84,6 +114,37 @@ func _connect_signals():
 	if privacy_consent_dialog:
 		privacy_consent_dialog.consent_accepted.connect(_on_privacy_consent_accepted)
 		privacy_consent_dialog.consent_declined.connect(_on_privacy_consent_declined)
+
+	# Vincular la UI de cartas al LetterSystem (la UI está lista antes de que
+	# el sistema exista, así que no puede conectarse sola)
+	var letter_ui = get_node_or_null("CanvasLayer/LetterUI")
+	if letter_ui and letter_ui.has_method("bind_letter_system"):
+		letter_ui.bind_letter_system(letter_system)
+
+func _setup_pause_menu():
+	"""
+	Crea el menú de pausa (ESC): Continuar / Guardar / Menú principal / Salir
+	"""
+	var pause_script = load("res://ui/PauseMenu.gd")
+	if pause_script:
+		pause_menu = pause_script.new()
+		add_child(pause_menu)
+		print("[Main] Menú de pausa cargado (ESC)")
+
+func _is_modal_open() -> bool:
+	"""
+	True si hay un diálogo/overlay modal visible: ESC debe cerrarlo a él,
+	no abrir el menú de pausa encima
+	"""
+	for dialog in [export_dialog, import_dialog, privacy_consent_dialog]:
+		if dialog and dialog.visible:
+			return true
+	var letter_ui = get_node_or_null("CanvasLayer/LetterUI")
+	if letter_ui and letter_ui.visible:
+		return true
+	if keyboard_shortcuts_overlay and keyboard_shortcuts_overlay.visible:
+		return true
+	return false
 
 func _setup_keyboard_shortcuts_overlay():
 	"""
@@ -423,17 +484,26 @@ func _input(event):
 			print("[Main] Abriendo diálogo de importación")
 			import_dialog.show_dialog()
 
-	# Debug: guardar juego con F5
-	if event.is_action_pressed("ui_accept"):  # Enter
+	# Guardar juego con F5 (antes era Enter/ui_accept, que también dispara
+	# botones y salta cartas: cada pulsación de UI guardaba la partida)
+	if event is InputEventKey and event.pressed and event.keycode == KEY_F5:
 		print("[Main] Guardando juego...")
 		PlayerDataManager.save_game()
+		var hud = get_node_or_null("CanvasLayer/GameHUD")
+		if hud and hud.has_method("show_notification"):
+			hud.show_notification("Partida guardada", 2.0)
 
-	# Debug: mostrar logs de Protocol47 con F1
-	if event.is_action_pressed("ui_text_backspace"):  # Backspace
+	# Debug: mostrar logs de Protocol47 con F9 (antes Backspace, que se
+	# disparaba al borrar texto en la terminal)
+	if event is InputEventKey and event.pressed and event.keycode == KEY_F9:
 		var logs = Protocol47.get_logs(5)
 		print("[Main] Últimos logs de Protocol47:")
 		for log in logs:
 			print("  " + log)
+
+	# Pausa con ESC (solo si no hay ningún diálogo modal abierto)
+	if event.is_action_pressed("ui_cancel") and pause_menu and not _is_modal_open():
+		pause_menu.toggle()
 
 	# Debug: generar carta manual con F2
 	if event is InputEventKey and event.pressed and event.keycode == KEY_F2:

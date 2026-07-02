@@ -259,7 +259,9 @@ func _generate_content(action: Dictionary) -> String:
 	content = content.replace("{dialogue_count}", str(action.get("dialogue_count", 1)))
 	content = content.replace("{old_biome}", action.get("old_biome", "Desconocido"))
 	content = content.replace("{new_biome}", action.get("new_biome", "Desconocido"))
-	content = content.replace("{threat}", str(int(PlayerDataManager.protocol47_affinity * 100)))
+	# {threat} es el nivel de amenaza real de Protocol47 (antes usaba la
+	# afinidad del jugador, que es otra métrica distinta)
+	content = content.replace("{threat}", str(Protocol47.get_threat_percentage()))
 	content = content.replace("{achievement_name}", action.get("achievement_name", "Logro"))
 
 	# Añadir firma emocional

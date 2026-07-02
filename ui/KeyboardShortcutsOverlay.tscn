@@ -82,10 +82,15 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "  Mouse ━━━━━━━━━ Mirar alrededor"
 
+[node name="Sprint" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  SHIFT ━━━━━━━━━ Correr"
+
 [node name="ESC" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "  ESC ━━━━━━━━━━━ Liberar/capturar cursor"
+text = "  ESC ━━━━━━━━━━━ Menú de pausa"
 
 [node name="HSeparator1" type="HSeparator" parent="Panel/VBoxContainer/ShortcutsContainer"]
 layout_mode = 2
@@ -128,7 +133,17 @@ text = "INTERFAZ"
 [node name="T" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "  T / F1 ━━━━━━━━━ Toggle Terminal"
+text = "  F1 ━━━━━━━━━━━ Minimizar/expandir Terminal"
+
+[node name="Tilde" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  ~ ━━━━━━━━━━━━ Escribir comando en Terminal"
+
+[node name="F5" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "  F5 ━━━━━━━━━━━ Guardar partida"
 
 [node name="F12" type="Label" parent="Panel/VBoxContainer/ShortcutsContainer"]
 layout_mode = 2

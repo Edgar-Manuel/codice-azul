@@ -43,7 +43,9 @@ Solo una autopista azul infinita y las decisiones que tomes sobre qué merece se
 			"description": """[center][color=#FFD700]MOVIMIENTO[/color]
 [b]W A S D[/b] o [b]Flechas[/b]: Mover al jugador
 [b]Mouse[/b]: Controlar la cámara
-[b]Shift[/b]: Correr (si está habilitado)
+[b]Shift[/b]: Correr
+[b]ESC[/b]: Menú de pausa
+[b]F5[/b]: Guardar partida
 
 El juego avanza mientras caminas hacia adelante.
 Cada 10 metros = 1 kilómetro en el HUD.[/center]"""
@@ -56,8 +58,9 @@ Cada 10 metros = 1 kilómetro en el HUD.[/center]"""
 • Hablar con NPCs
 • Alcanzar kilómetros especiales
 
-Las cartas aparecen en el [color=#FFD700]panel de la esquina inferior derecha[/color].
-Haz clic en ellas para leerlas.
+Las cartas [color=#FFD700]aparecen en pantalla automáticamente[/color]
+con efecto de máquina de escribir.
+Puedes cerrarlas (ESC) o saltarte la animación (Espacio).
 
 Cada carta es única y poética.[/center]"""
 		},
@@ -74,27 +77,29 @@ Aprenderás cómo en los siguientes pasos.[/center]"""
 		},
 		{
 			"title": "Terminal y Save Override",
-			"description": """[center]Presiona [b]T[/b] para abrir la [color=#B0D0FF]Terminal[/color].
+			"description": """[center]La [color=#B0D0FF]Terminal de Protocol47[/color] está siempre visible.
+[b]F1[/b] la minimiza/expande y [b]~[/b] enfoca la línea de comandos.
 
-Desde la terminal puedes usar comandos como:
-• [b]/save[/b]: Forzar guardado manual
-• [b]/status[/b]: Ver estadísticas
-• [b]/help[/b]: Ver lista completa de comandos
+Comandos disponibles:
+• [b]save[/b]: Forzar guardado manual
+• [b]status[/b] / [b]stats[/b]: Ver estadísticas
+• [b]override <id>[/b]: Intentar salvar una entidad marcada
+• [b]help[/b]: Ver lista completa de comandos
 
-Cuando Protocol47 intenta borrar una casa, puedes usar [color=#FFD700]Save Override[/color] para protegerla.
-Esto aumenta tu [color=#FF6B6B]Protocol47 Affinity[/color] (tu dependencia del sistema).[/center]"""
+Cuando Protocol47 marca una casa para borrado, usa [color=#FFD700]override[/color] para intentar protegerla.
+Tu [color=#FF6B6B]afinidad con Protocol47[/color] influye en la probabilidad de éxito.[/center]"""
 		},
 		{
 			"title": "NPCs - Los Habitantes del Río",
 			"description": """[center]En tu camino encontrarás NPCs:
 
-[color=#FFD700]Remy[/color] - El Coleccionista
+[color=#FFD700]Remy[/color] - El Reflejo
 Aparece en kilómetros primos
-Te hablará sobre qué vale la pena guardar
+Refleja lo que hiciste hace 3 días
 
-[color=#B0D0FF]Mara[/color] - La Archivista
-Aparece en secuencia Fibonacci
-Cuestiona si recordar todo es una carga
+[color=#B0D0FF]Mara[/color] - La Carta Anónima
+Aparece tras pausas largas, cada 100 km
+Entrega cartas de otros carteros (pulsa E para recibirlas)
 
 [color=#C0C0C0]Silas[/color] - El Puente que Habla
 Aparece en potencias de 2
@@ -116,20 +121,17 @@ Las casas importadas también aparecen doradas en tu río.[/center]"""
 		},
 		{
 			"title": "Objetivos y Logros",
-			"description": """[center]El juego rastrea [color=#FFD700]35 logros[/color] en 9 categorías:
-• Exploración
-• Distancia
-• Interacciones sociales
-• Memoria (letters)
-• Protocol47
+			"description": """[center]El juego rastrea [color=#FFD700]25 logros[/color] en categorías como:
+• Exploración y distancia
+• Puentes y casas
+• Cartas generadas
+• Resistencia a Protocol47
+• Tiempo de juego y NPCs
 • Eventos especiales
-• Colección
-• Persistencia
-• Maestría
 
 No hay presión. Los logros se desbloquean naturalmente mientras juegas.
 
-Revisa tu progreso en el HUD o con el comando [b]/stats[/b].[/center]"""
+Revisa tus estadísticas con el comando [b]stats[/b] de la terminal.[/center]"""
 		},
 		{
 			"title": "Filosofía del Juego",
@@ -155,8 +157,8 @@ Cada kilómetro es tuyo.[/color]
 			"description": """[center][color=#FFD700]El tutorial ha terminado.[/color]
 
 Puedes revisar esta información en cualquier momento desde:
-• Menú Principal → [i]Ayuda[/i] (próximamente)
-• Terminal: [b]/help tutorial[/b]
+• Menú Principal → [i]Ajustes[/i] → [i]Ver Tutorial[/i]
+• En partida: [b]F12[/b] muestra los atajos de teclado
 
 [b]Consejo final:[/b]
 No tengas prisa. Este juego se disfruta [i]caminando[/i], no corriendo.
@@ -234,11 +236,12 @@ func _on_skip_pressed():
 	"""
 	AudioManager.play_ui_sound("button_click")
 
-	# Confirmar con el usuario
+	# Emitir SOLO tutorial_skipped: antes se emitían skipped Y completed,
+	# y quien conectara ambos (MainMenu) arrancaba el juego dos veces
+	_complete_tutorial(false)
 	emit_signal("tutorial_skipped")
-	_complete_tutorial()
 
-func _complete_tutorial():
+func _complete_tutorial(emit_completed: bool = true):
 	"""
 	Marca el tutorial como completado
 	"""
@@ -248,7 +251,8 @@ func _complete_tutorial():
 	PlayerDataManager.save_game()
 
 	hide_tutorial()
-	emit_signal("tutorial_completed")
+	if emit_completed:
+		emit_signal("tutorial_completed")
 
 func _input(event):
 	"""

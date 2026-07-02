@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gdscript-parse:
+    name: Validar sintaxis GDScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar gdtoolkit (Godot 4)
+        run: pip install "gdtoolkit==4.*"
+
+      - name: Parsear todos los scripts
+        run: |
+          find . -name "*.gd" -not -path "./.git/*" -print0 | xargs -0 gdparse
+          echo "Todos los scripts GDScript parsean correctamente"
+
+      - name: Comprobar referencias res:// rotas en escenas
+        run: |
+          status=0
+          for res in $(grep -rhoE 'res://[A-Za-z0-9_/.-]+\.(gd|tscn|tres|gdshader)' --include='*.tscn' --include='*.gd' . | sort -u); do
+            path="${res#res://}"
+            if [ ! -f "$path" ]; then
+              echo "::error::Referencia rota: $res"
+              status=1
+            fi
+          done
+          exit $status

@@ -12,8 +12,9 @@ const BUS_SFX = "SFX"
 const BUS_UI = "UI"
 const BUS_AMBIENT = "Ambient"
 
-# Music tracks por bioma
+# Music tracks por bioma (y pantallas)
 var music_tracks = {
+	"menu_theme": "res://audio/music/menu_theme.ogg",
 	"Delta de los Primeros Pasos": "res://audio/music/delta_hopeful.ogg",
 	"Cataratas del Silencio": "res://audio/music/waterfalls_silent.ogg",
 	"Pantano de las Cartas Sin Enviar": "res://audio/music/swamp_regretful.ogg",
@@ -66,6 +67,9 @@ var ui_volume: float = 0.6
 var ambient_volume: float = 0.5
 
 func _ready():
+	# El audio sigue sonando con el juego en pausa (menú de pausa)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
 	_setup_audio_buses()
 	_create_audio_pools()
 	_load_settings()
@@ -279,9 +283,19 @@ func play_ambient(ambient_name: String, loop: bool = true):
 	var audio_stream = load(ambient_path)
 	if audio_stream and ambient_player:
 		ambient_player.stream = audio_stream
-		# Configurar loop si es necesario (solo para AudioStreamWAV/OGG)
-		if audio_stream.has_method("set_loop"):
-			audio_stream.set_loop(loop)
+		# Configurar loop: OGG/MP3 exponen 'loop', WAV usa 'loop_mode'
+		# (has_method("set_loop") siempre era false y el ambiente no loopeaba)
+		if "loop" in audio_stream:
+			audio_stream.loop = loop
+		elif audio_stream is AudioStreamWAV:
+			if loop:
+				audio_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				var bytes_per_sample = 2 if audio_stream.format == AudioStreamWAV.FORMAT_16_BITS else 1
+				var channels = 2 if audio_stream.stereo else 1
+				audio_stream.loop_begin = 0
+				audio_stream.loop_end = audio_stream.data.size() / (bytes_per_sample * channels)
+			else:
+				audio_stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 		ambient_player.volume_db = linear_to_db(ambient_volume)
 		ambient_player.play()
 		print("[AudioManager] Ambient iniciado: %s (loop: %s)" % [ambient_name, loop])

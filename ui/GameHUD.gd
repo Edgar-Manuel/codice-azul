@@ -43,11 +43,18 @@ func _on_biome_changed(biome_name: String, km: int):
 	"""
 	Actualiza el nombre del bioma
 	"""
-	current_biome = biome_name
-	biome_label.text = biome_name
+	set_biome_name(biome_name)
 
 	# Mostrar hint temporal
 	_show_hint("Entraste a: %s" % biome_name, 3.0)
+
+func set_biome_name(biome_name: String):
+	"""
+	Fija el nombre del bioma sin hint (usado por Main para el bioma inicial:
+	antes el label quedaba vacío hasta el primer cambio de bioma, en el km 47)
+	"""
+	current_biome = biome_name
+	biome_label.text = biome_name
 
 var _hint_tween: Tween = null
 

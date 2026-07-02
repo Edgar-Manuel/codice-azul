@@ -28,12 +28,22 @@ func _ready():
 	close_button.pressed.connect(_on_close_pressed)
 	print_button.pressed.connect(_on_print_pressed)
 
-	# Conectar con el LetterSystem
+	# Fallback: conectar con el LetterSystem si ya existe. En el flujo normal
+	# no existe todavía (Main lo crea en su _ready, que corre DESPUÉS de este),
+	# así que Main llama a bind_letter_system() explícitamente.
 	var letter_system = get_node_or_null("/root/Main/LetterSystem")
 	if letter_system:
-		letter_system.letter_created.connect(_on_letter_created)
+		bind_letter_system(letter_system)
 
 	print("[LetterUI] Sistema de UI de cartas inicializado")
+
+func bind_letter_system(letter_system: Node):
+	"""
+	Vincula el LetterSystem a esta UI. Sin esta llamada las cartas se
+	generaban pero nunca se mostraban al jugador.
+	"""
+	if letter_system and not letter_system.letter_created.is_connected(_on_letter_created):
+		letter_system.letter_created.connect(_on_letter_created)
 
 func _process(delta):
 	if is_showing and current_char_index < current_letter.get("content", "").length():

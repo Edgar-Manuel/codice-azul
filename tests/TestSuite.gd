@@ -73,7 +73,25 @@ func _ready():
 	else:
 		tests_failed += 1
 		print("  ❌ FAILED")
-	
+
+	# Test 8: LetterSystem
+	print("[TEST] LetterSystem...")
+	if _test_letter_system():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+
+	# Test 9: SpecialEvents
+	print("[TEST] SpecialEvents...")
+	if _test_special_events():
+		tests_passed += 1
+		print("  ✅ PASSED")
+	else:
+		tests_failed += 1
+		print("  ❌ FAILED")
+
 	# Resumen
 	print("")
 	print("=".repeat(60))
@@ -235,6 +253,91 @@ func _test_export_manager() -> bool:
 		print("    - get_export_count() no retorna int")
 		success = false
 	
+	return success
+
+func _test_letter_system() -> bool:
+	var success = true
+
+	var letter_system = LetterSystem.new()
+	add_child(letter_system)
+
+	# Generar una carta a partir de una acción genérica
+	var letter = letter_system.register_action({
+		"type": "generic",
+		"kilometer": 5,
+		"timestamp": Time.get_unix_time_from_system()
+	})
+
+	if not letter is Dictionary or letter.is_empty():
+		print("    - register_action() no retorna una carta")
+		success = false
+	else:
+		if letter.get("content", "").is_empty():
+			print("    - La carta generada no tiene contenido")
+			success = false
+		if "{" in letter.get("content", "") and "}" in letter.get("content", ""):
+			# Los placeholders {km}, {hour}... deben quedar todos sustituidos
+			print("    - La carta contiene placeholders sin reemplazar: %s" % letter["content"])
+			success = false
+		if letter_system.get_letter_count() != 1:
+			print("    - El cache volátil no contiene la carta")
+			success = false
+
+	# La carta de bienvenida debe crearse y emitirse
+	var welcome = letter_system.create_welcome_letter()
+	if welcome.get("content", "").is_empty():
+		print("    - create_welcome_letter() sin contenido")
+		success = false
+
+	letter_system.queue_free()
+	return success
+
+func _test_special_events() -> bool:
+	var success = true
+
+	var events_system = SpecialEvents.new()
+	add_child(events_system)
+
+	# 47 es primo: debe detectarse
+	if not events_system.is_prime_km(47):
+		print("    - is_prime_km(47) debería ser true")
+		success = false
+	if events_system.is_prime_km(48):
+		print("    - is_prime_km(48) debería ser false")
+		success = false
+	if not events_system.is_fibonacci_km(13):
+		print("    - is_fibonacci_km(13) debería ser true")
+		success = false
+	if not events_system.is_power_of_two_km(64):
+		print("    - is_power_of_two_km(64) debería ser true")
+		success = false
+	if not events_system.is_perfect_square(49):
+		print("    - is_perfect_square(49) debería ser true")
+		success = false
+
+	# check_for_special_events debe detectar el primo y no repetirse
+	var events = events_system.check_for_special_events(47)
+	var found_prime = false
+	for event in events:
+		if event["type"] == "prime_kilometer":
+			found_prime = true
+	if not found_prime:
+		print("    - check_for_special_events(47) no detectó el primo")
+		success = false
+
+	var repeat = events_system.check_for_special_events(47)
+	if not repeat.is_empty():
+		print("    - check_for_special_events(47) repitió eventos ya procesados")
+		success = false
+
+	# La búsqueda del próximo km especial no debe disparar eventos
+	var before = events_system.get_all_triggered_events().size()
+	events_system.get_next_special_km(50, 20)
+	if events_system.get_all_triggered_events().size() != before:
+		print("    - get_next_special_km() disparó eventos como efecto secundario")
+		success = false
+
+	events_system.queue_free()
 	return success
 
 func _test_theme() -> bool:

@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## No tiene sprite visible, solo cámara y manos
 
 @export var move_speed: float = 5.0
+@export var sprint_multiplier: float = 1.7
 @export var mouse_sensitivity: float = 0.002
 
 @onready var camera: Camera3D = $Camera3D
@@ -31,12 +32,7 @@ func _input(event):
 		# Mirar alrededor es actividad: Protocol47 no debe castigarlo
 		PlayerDataManager.last_input_time = Time.get_unix_time_from_system()
 
-	# Liberar cursor con ESC
-	if event.is_action_pressed("ui_cancel"):
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# NOTA: ESC ya no se gestiona aquí — abre el menú de pausa (Main/PauseMenu)
 
 func _physics_process(delta):
 	# Gravedad
@@ -47,9 +43,13 @@ func _physics_process(delta):
 	var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
+	# Sprint con Shift (el tutorial lo prometía pero no estaba implementado)
+	var sprinting = Input.is_key_pressed(KEY_SHIFT)
+	var current_speed = move_speed * (sprint_multiplier if sprinting else 1.0)
+
 	if direction:
-		velocity.x = direction.x * move_speed
-		velocity.z = direction.z * move_speed
+		velocity.x = direction.x * current_speed
+		velocity.z = direction.z * current_speed
 		is_walking = true
 		# Caminar es actividad: antes solo contaban acciones (cruzar puentes,
 		# abrir casas) y la amenaza de Protocol47 subía aunque estuvieras jugando
@@ -61,14 +61,14 @@ func _physics_process(delta):
 
 	move_and_slide()
 
-	# Sonidos de pasos y head-bob
+	# Sonidos de pasos y head-bob (más rápidos al correr)
 	if is_walking and is_on_floor():
 		footstep_timer += delta
-		if footstep_timer >= footstep_interval:
+		if footstep_timer >= (footstep_interval / (sprint_multiplier if sprinting else 1.0)):
 			footstep_timer = 0.0
 			_play_footstep()
 
-		_bob_time += delta * move_speed * 1.7
+		_bob_time += delta * current_speed * 1.7
 		camera.position.y = CAMERA_BASE_HEIGHT + sin(_bob_time * 2.0) * BOB_AMPLITUDE
 		camera.position.x = cos(_bob_time) * BOB_AMPLITUDE * 0.6
 	else:

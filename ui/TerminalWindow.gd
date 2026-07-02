@@ -137,7 +137,10 @@ func _process_command(command: String) -> String:
 	"""
 	match command.to_lower():
 		"help":
-			return "Comandos: help, status, override [entity_id], disable, enable, stats"
+			return "Comandos: help, status, stats, save, override <entity_id>, disable, enable"
+		"save":
+			var saved = PlayerDataManager.save_game()
+			return "Partida guardada." if saved else "ERROR: no se pudo guardar."
 		"status":
 			var stats = Protocol47.get_statistics()
 			return "Threat: %.0f%% | Deleted: %d | Saved: %d" % [

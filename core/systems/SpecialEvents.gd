@@ -50,8 +50,22 @@ func check_for_special_events(km: int) -> Array:
 	# Marcar kilómetro como procesado
 	if not events.is_empty():
 		triggered_events[km] = events.map(func(e): return e["type"])
+		_track_special_km_types(events)
 
 	return events
+
+func _track_special_km_types(events: Array):
+	"""
+	Cuenta cuántos TIPOS distintos de kilómetro especial ha descubierto el
+	jugador (stat 'special_kms_found', usado por el logro Buscador de
+	Patrones, que antes era inalcanzable porque nadie incrementaba el stat)
+	"""
+	const PATTERN_TYPES = ["prime_kilometer", "fibonacci_kilometer", "power_of_two", "century_mark", "perfect_square"]
+	for event in events:
+		var type = event["type"]
+		if type in PATTERN_TYPES and not PlayerDataManager.get_stat("special_km_type_%s" % type, false):
+			PlayerDataManager.set_stat("special_km_type_%s" % type, true)
+			PlayerDataManager.increment_stat("special_kms_found", 1)
 
 func _create_event(type: String, km: int) -> Dictionary:
 	"""
@@ -225,11 +239,12 @@ func clear_event_history():
 
 func get_next_special_km(current_km: int, max_search: int = 50) -> int:
 	"""
-	Encuentra el próximo kilómetro especial
+	Encuentra el próximo kilómetro especial SIN disparar sus eventos
+	(antes usaba check_for_special_events, que los marcaba como procesados
+	y generaba cartas por adelantado)
 	"""
 	for km in range(current_km + 1, current_km + max_search):
-		var events = check_for_special_events(km)
-		if not events.is_empty():
+		if not get_event_summary(km).is_empty():
 			return km
 
 	return -1  # No encontrado en rango
